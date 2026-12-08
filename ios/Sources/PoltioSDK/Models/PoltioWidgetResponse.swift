@@ -429,6 +429,11 @@ struct PoltioOverlayOptions: Codable, Equatable {
         field("floating-stack-format")?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "compact"
     }
 
+    /// The folded pill's button text (`floating-stack-pill-button`); empty shows a chevron.
+    var stackPillButton: String {
+        field("floating-stack-pill-button")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
     // MARK: - box
 
     /// Image path or URL for floating trigger, respecting mobile overrides if present.
@@ -828,6 +833,7 @@ struct PoltioOverlayOptions: Codable, Equatable {
         parentHeight: String? = nil,
         stackCards: String? = nil,
         stackFormat: String? = nil,
+        stackPillButton: String? = nil,
         mobile: [String: PoltioAnyCodable]? = nil
     ) {
         var built: [String: String] = [:]
@@ -903,6 +909,7 @@ struct PoltioOverlayOptions: Codable, Equatable {
         set("floating-parent-height", parentHeight)
         set("floating-stack-cards", stackCards)
         set("floating-stack-format", stackFormat)
+        set("floating-stack-pill-button", stackPillButton)
 
         if let mobile {
             for (key, value) in mobile {

@@ -2190,9 +2190,29 @@ final class PoltioSDKTests: XCTestCase {
             XCTAssertEqual(compactView.cardViews[0].bounds.height, 48.75, accuracy: 0.5, "web's 3.75em at 13pt")
             XCTAssertEqual(compactView.cardViews.map(\.style), [.compact, .compact, .compact])
         }
+
+        func testStackPillShowsTheButtonTextOrAChevron() throws {
+            func pillContents(_ options: PoltioOverlayOptions) throws -> (texts: [String], symbols: Int) {
+                let widget = PoltioWidgetResponse(publicId: "content_a", overlayOptions: options)
+                let view = try PoltioFloatingStackTriggerView(widget: widget, cards: XCTUnwrap(options.stackCards)) { _ in }
+                func all(_ v: UIView) -> [UIView] {
+                    [v] + v.subviews.flatMap(all)
+                }
+                let views = all(view.pillView)
+                return (views.compactMap { ($0 as? UILabel)?.text }, views.filter { ($0 as? UIImageView)?.image?.isSymbolImage == true }.count)
+            }
+
+            let chevron = try pillContents(stackOptions(initialPosition: "collapsed"))
+            XCTAssertFalse(chevron.texts.contains("START"), "the pill opens the cards, so it never says Start")
+            XCTAssertEqual(chevron.symbols, 1)
+
+            let view = try pillContents(stackOptions(initialPosition: "collapsed", pillButton: "View"))
+            XCTAssertTrue(view.texts.contains("VIEW"))
+            XCTAssertEqual(view.symbols, 0)
+        }
     #endif
 
-    private func stackOptions(position: String = "bottom-right", initialPosition: String? = nil, format: String? = nil) -> PoltioOverlayOptions {
+    private func stackOptions(position: String = "bottom-right", initialPosition: String? = nil, format: String? = nil, pillButton: String? = nil) -> PoltioOverlayOptions {
         PoltioOverlayOptions(
             triggerType: "stack",
             floatingInitialPosition: initialPosition,
@@ -2202,7 +2222,8 @@ final class PoltioSDKTests: XCTestCase {
              {"content":"content_b","title":"Hair Care","opacity":60},
              {"content":"content_c","title":"Sun Care"}]
             """,
-            stackFormat: format
+            stackFormat: format,
+            stackPillButton: pillButton
         )
     }
 
@@ -2214,6 +2235,7 @@ final class PoltioSDKTests: XCTestCase {
           "trigger-type": "stack",
           "floating-title": "ignored by the stack",
           "floating-stack-cards": \(encodedCards),
+          "floating-stack-pill-button": " View ",
           "mobile": {"floating-stack-format": "compact"}
         }}
         """
@@ -2232,6 +2254,8 @@ final class PoltioSDKTests: XCTestCase {
         XCTAssertEqual(stack[1].alpha, 0.4, accuracy: 0.001, "opacity below the panel's 40 is clamped")
         XCTAssertNil(stack[1].imageUrl)
         XCTAssertFalse(PoltioOverlayOptions(triggerType: "stack").isStackCompact, "expanded is the default format")
+        XCTAssertEqual(options.stackPillButton, "View")
+        XCTAssertEqual(PoltioOverlayOptions(triggerType: "stack").stackPillButton, "", "empty shows a chevron")
 
         // The options survive the widget cache's encode/decode round trip.
         let roundTripped = try JSONDecoder().decode(PoltioWidgetResponse.self, from: JSONEncoder().encode(decoded))

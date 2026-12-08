@@ -10,6 +10,7 @@ import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
@@ -394,12 +395,15 @@ internal class PoltioStackCardView(
     private val glow = GlowView(context)
     private var glowAnimator: ValueAnimator? = null
     private val density = resources.displayMetrics.density
+    private val glass: PoltioGlassDrawable
+    private val cardColor: Int
+    private var pressAnimator: ValueAnimator? = null
 
     /** [em] of web's em, in px. */
     private fun px(em: Float) = context.dp(em * EM)
 
     init {
-        val cardColor = PoltioOverlayOptions.resolvedColor(card.bg, options.resolvedBgColor)
+        cardColor = PoltioOverlayOptions.resolvedColor(card.bg, options.resolvedBgColor)
         val textColor = PoltioOverlayOptions.resolvedColor(card.textColor, Color.WHITE)
         val buttonColor = PoltioOverlayOptions.resolvedColor(card.buttonBg, ColorUtils.blendARGB(cardColor, Color.BLACK, 0.3f))
         val regular = resolvedTypeface(options.floatingFontFamily)
@@ -414,7 +418,8 @@ internal class PoltioStackCardView(
         val ring = if (options.isStackCompact) 0.15f else 0.24f
         val buttonText = card.button?.trim().takeUnless { it.isNullOrEmpty() } ?: "Start"
 
-        background = PoltioGlassDrawable(cardColor, card.alpha, radius, if (style == Style.COMPACT || style == Style.PILL) 1.8f else 3f, density)
+        glass = PoltioGlassDrawable(cardColor, card.alpha, radius, if (style == Style.COMPACT || style == Style.PILL) 1.8f else 3f, density)
+        background = glass
         foreground = RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(Color.WHITE, 60)), null, GradientDrawable().apply { cornerRadius = radius; setColor(Color.WHITE) })
         outlineProvider = ViewOutlineProvider.BACKGROUND
         clipToOutline = true
@@ -512,13 +517,19 @@ internal class PoltioStackCardView(
                     })
                 }
                 if (!card.desc.isNullOrBlank()) texts.addView(text(card.desc, 0.75f, textColor, regular))
-                // Past web's max width, the texts truncate before START does.
+                // Past web's max width, the texts truncate before the button does.
                 body.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     leftMargin = px(0.7f)
                     rightMargin = px(0.7f)
                 })
-                val cta = gloss(text(buttonText.uppercase(Locale.getDefault()), 0.75f, Color.WHITE, bold, spacing = 0.1f).apply { setPadding(px(1.1f * 0.75f), 0, px(1.1f * 0.75f), 0) }, buttonColor, 0.75f)
-                body.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(2.4f * 0.75f)))
+                // Its button opens the cards, so it says the panel's text or shows a chevron toward them.
+                val pillText = options.stackPillButton
+                if (pillText.isEmpty()) {
+                    body.addView(gloss(ChevronGlyphView(context, down = options.verticalPosition == "top"), buttonColor, 1f), LinearLayout.LayoutParams(px(2.4f), px(2.4f)))
+                } else {
+                    val cta = gloss(text(pillText.uppercase(Locale.getDefault()), 0.75f, Color.WHITE, bold, spacing = 0.1f).apply { setPadding(px(1.1f * 0.75f), 0, px(1.1f * 0.75f), 0) }, buttonColor, 0.75f)
+                    body.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(2.4f * 0.75f)))
+                }
                 addView(body, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
             }
         }
@@ -532,6 +543,27 @@ internal class PoltioStackCardView(
         )
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         for (i in 0 until childCount) getChildAt(i).importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+
+    /** Web's hover on a touch screen: pressed, the glass takes on more of its color and glows in it. */
+    override fun setPressed(pressed: Boolean) {
+        if (pressed == isPressed) return super.setPressed(pressed)
+        super.setPressed(pressed)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            outlineSpotShadowColor = if (pressed) cardColor else SHADE
+            outlineAmbientShadowColor = if (pressed) cardColor else SHADE
+        }
+        pressAnimator?.cancel()
+        val target = if (pressed) 1f else 0f
+        if (PoltioFloatingStackTriggerView.animationsRemoved(context)) {
+            glass.press = target
+            return
+        }
+        pressAnimator = ValueAnimator.ofFloat(glass.press, target).apply {
+            duration = 280
+            addUpdateListener { glass.press = it.animatedValue as Float }
+            start()
+        }
     }
 
     /** The pill is as wide as its content, up to web's 21em. */
@@ -690,6 +722,33 @@ internal class PoltioStackCardView(
         }
     }
 
+    /** Web's chevron on the pill's button, pointing toward the cards it opens. */
+    private class ChevronGlyphView(context: Context, private val down: Boolean) : View(context) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+        private val path = Path()
+
+        init {
+            val size = (16 * resources.displayMetrics.density).roundToInt()
+            minimumWidth = size
+            minimumHeight = size
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val s = width / 24f
+            paint.strokeWidth = 2.6f * s
+            path.reset()
+            path.moveTo(6 * s, (if (down) 9 else 15) * s)
+            path.lineTo(12 * s, (if (down) 15 else 9) * s)
+            path.lineTo(18 * s, (if (down) 9 else 15) * s)
+            canvas.drawPath(path, paint)
+        }
+    }
+
     /** Web's arrow icon: a shaft and a head. */
     private class ArrowGlyphView(context: Context, color: Int) : View(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -741,7 +800,18 @@ private fun band(r: RectF, side: Int, color: Int, depth: Float): Shader = when (
  */
 private class PoltioGlassDrawable(tint: Int, private val opacity: Float, private val radius: Float, private val glint: Float, density: Float) : PoltioPaintedDrawable() {
     private val em = EM * density
-    private val tinted = withAlpha(tint, opacity)
+    private val baseTint = tint
+    private var tinted = withAlpha(tint, opacity)
+    private var shown = opacity
+
+    /** 0 at rest, 1 pressed: the tint and sheen gain 0.2 opacity, as on web's hover. */
+    var press = 0f
+        set(value) {
+            field = value
+            shown = min(1f, opacity + 0.2f * value)
+            tinted = withAlpha(baseTint, shown)
+            invalidateSelf()
+        }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
     private var sheen: Shader? = null
@@ -770,7 +840,7 @@ private class PoltioGlassDrawable(tint: Int, private val opacity: Float, private
         canvas.drawRect(rect, paint)
         // The sheen is part of the tint, so it takes the card's opacity too.
         paint.color = Color.BLACK
-        paint.alpha = (opacity * 255).roundToInt()
+        paint.alpha = (shown * 255).roundToInt()
         paint.shader = sheen
         canvas.drawRect(rect, paint)
         paint.alpha = 255

@@ -341,6 +341,8 @@
         private static let imageDrops: [Drop] = [(0.35, 0.9, -0.25, 0.45)]
 
         private let lift = PoltioStackCardView.outerShadow(PoltioStackCardView.cardDrops)
+        /// Pressed, the card glows in its own color, like web's hover.
+        private let pressGlow = CALayer()
         private let surface = UIView()
         private let tint = UIView()
         private let sheen = CAGradientLayer()
@@ -366,6 +368,11 @@
             let font = { (size: CGFloat, weight: UIFont.Weight) in options.resolvedFont(size: size * em, weight: weight) }
 
             // A slab of milky glass lifted off the page.
+            pressGlow.shadowColor = cardColor.cgColor
+            pressGlow.shadowOpacity = 0
+            pressGlow.shadowRadius = 1.2 * em
+            pressGlow.shadowOffset = CGSize(width: 0, height: 0.8 * em)
+            layer.addSublayer(pressGlow)
             layer.addSublayer(lift)
 
             surface.translatesAutoresizingMaskIntoConstraints = false
@@ -419,10 +426,10 @@
             addInsetShadow(.white, opacity: 0.8, offset: CGSize(width: 0.35 * em, height: 0.4 * em), blur: 0.6 * em, spread: -0.3 * em)
 
             let buttonText = card.button?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let cta = { (size: CGFloat, padding: CGFloat) in
+            let cta = { (text: String, size: CGFloat, padding: CGFloat) in
                 PoltioStackGlossView(
                     color: buttonColor,
-                    content: Self.label((buttonText.isEmpty ? "Start" : buttonText).localizedUppercase, font: font(size, .bold), color: .white, kern: 0.1 * size * em),
+                    content: Self.label(text.localizedUppercase, font: font(size, .bold), color: .white, kern: 0.1 * size * em),
                     unit: size * em, padding: padding * size * em
                 )
             }
@@ -437,7 +444,7 @@
                 name.alignment = .leading
                 name.spacing = 0.5 * em
                 let desc = Self.label(card.desc ?? "", font: font(0.85, .regular), color: textColor, lines: 3, lineSpacing: 0.2 * 0.85 * em)
-                let button = cta(0.85, 1)
+                let button = cta(buttonText.isEmpty ? "Start" : buttonText, 0.85, 1)
                 [head, name, desc, button].forEach(surface.addSubview)
                 name.translatesAutoresizingMaskIntoConstraints = false
                 NSLayoutConstraint.activate([
@@ -513,7 +520,17 @@
                 texts.setCustomSpacing(0.25 * em, after: line)
                 // Past web's max width, the texts truncate before the button does.
                 [title, desc].forEach { $0.setContentCompressionResistancePriority(.defaultLow, for: .horizontal) }
-                let button = cta(0.75, 1.1)
+                // Its button opens the cards, so it says the panel's text or shows a chevron toward them.
+                let pillText = options.stackPillButton
+                let button: UIView
+                if pillText.isEmpty {
+                    let chevron = UIImageView(image: UIImage(systemName: options.verticalPosition == "top" ? "chevron.down" : "chevron.up", withConfiguration: UIImage.SymbolConfiguration(pointSize: em, weight: .bold)))
+                    chevron.tintColor = .white
+                    button = PoltioStackGlossView(color: buttonColor, content: chevron, unit: em)
+                    button.widthAnchor.constraint(equalTo: button.heightAnchor).isActive = true
+                } else {
+                    button = cta(pillText, 0.75, 1.1)
+                }
                 [head, texts, button].forEach(surface.addSubview)
                 NSLayoutConstraint.activate([
                     head.leftAnchor.constraint(equalTo: surface.leftAnchor, constant: 0.55 * em),
@@ -523,7 +540,7 @@
                     button.leftAnchor.constraint(equalTo: texts.rightAnchor, constant: 0.7 * em),
                     button.rightAnchor.constraint(equalTo: surface.rightAnchor, constant: -0.55 * em),
                     button.centerYAnchor.constraint(equalTo: surface.centerYAnchor),
-                    button.heightAnchor.constraint(equalToConstant: 2.4 * 0.75 * em),
+                    button.heightAnchor.constraint(equalToConstant: (pillText.isEmpty ? 2.4 : 2.4 * 0.75) * em),
                 ])
             }
 
@@ -557,10 +574,21 @@
             sheen.frame = tint.bounds
             glowLayer.frame = bounds
             Self.shape(lift, Self.cardDrops, bounds: self.bounds, cornerRadius: radius)
+            pressGlow.frame = self.bounds
+            pressGlow.shadowPath = UIBezierPath(roundedRect: self.bounds.insetBy(dx: 0.3 * em, dy: 0.3 * em), cornerRadius: radius).cgPath
         }
 
+        /// Web's hover on a touch screen: the glass takes on more of its color and glows in it.
         override var isHighlighted: Bool {
-            didSet { surface.alpha = isHighlighted ? 0.8 : 1 }
+            didSet {
+                guard isHighlighted != oldValue else { return }
+                let duration = UIAccessibility.isReduceMotionEnabled ? 0 : 0.28
+                UIView.animate(withDuration: duration) { self.tint.alpha = self.isHighlighted ? min(1, self.card.alpha + 0.2) : self.card.alpha }
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(duration)
+                pressGlow.shadowOpacity = isHighlighted ? 1 : 0
+                CATransaction.commit()
+            }
         }
 
         /// Sweeps a band of light across the glass three times, starting after `delay`.

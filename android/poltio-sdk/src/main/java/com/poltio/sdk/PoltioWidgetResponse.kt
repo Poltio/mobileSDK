@@ -325,6 +325,9 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
     /** Whether the stack draws its fan as small pills (`floating-stack-format` `compact`) instead of vertical cards (`expanded`, the default). */
     val isStackCompact: Boolean get() = field("floating-stack-format")?.trim()?.lowercase() == "compact"
 
+    /** The folded pill's button text (`floating-stack-pill-button`); empty shows a chevron. */
+    val stackPillButton: String get() = field("floating-stack-pill-button")?.trim().orEmpty()
+
     // MARK: - box
 
     val floatingImg: String? get() = field("floating-img")

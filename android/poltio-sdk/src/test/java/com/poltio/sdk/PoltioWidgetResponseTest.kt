@@ -93,6 +93,7 @@ class PoltioWidgetResponseTest {
                     .put("trigger-type", "stack")
                     .put("floating-title", "ignored by the stack")
                     .put("floating-stack-cards", cards)
+                    .put("floating-stack-pill-button", " View ")
                     .put("mobile", JSONObject().put("floating-stack-format", "compact")),
             )
 
@@ -102,6 +103,8 @@ class PoltioWidgetResponseTest {
         assertFalse("a stack's own copy must not make it a card trigger", options.isCardTrigger)
         assertEquals("stack", options.triggerType)
         assertTrue(options.isStackCompact)
+        assertEquals("View", options.stackPillButton)
+        assertEquals("empty shows a chevron", "", stackOptions("[]").stackPillButton)
         val stack = options.stackCards!!
         assertEquals(
             PoltioStackCard("content_a", "Skincare", "widget/a.png", "Glow", "Go", "#111111", "#f2a38f", "#b8324a", 80.0),

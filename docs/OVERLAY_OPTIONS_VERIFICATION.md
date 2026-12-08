@@ -560,6 +560,8 @@ side), rimless glass with light pooled in the corners and a soft bevel, glass-ri
 | `trigger-type: stack` | ⬜ | ✅ | ⬜ | iOS 26.5 simulator, sample stack: three upright glass cards, one peeking past the top edge with its label, one past the side with a vertical label. Unit tests cover dispatch on both platforms. |
 | `floating-stack-cards` | ⬜ | ✅ | ⬜ | Each card's title, description, button, colors and opacity drawn; a back card opened its own content in the sheet, and the stack came back unchanged when the sheet closed. Unreadable list / <2 / >5 cards / missing content or title → skipped with a warning (unit tests). |
 | `floating-stack-format` | ⬜ | ✅ | ⬜ | `compact`: pills stacked upward with glossy arrows in each button color, × beside the front pill (iOS 26.5 simulator). |
+| `floating-stack-pill-button` | ⬜ | ✅ (unit test) | 🧩 | The pill's button says this text (uppercased), or shows a chevron toward the cards when empty; never Start. |
+| Pressed state (web's hover) | ⬜ | 🧩 | 🧩 | Pressing a card or the pill gives its tint 0.2 more opacity and a glow in the card color. |
 | × → pill, 48h memory | ⬜ | ✅ | ⬜ | × folds into the glass pill tile with its own START; the next stack started folded and the pill brought the cards back (iOS 26.5 simulator). Fold memory unit-tested (`stack-fold:<public id>` key in `PoltioTriggerDismissalStore`, trigger itself not dismissed). |
 | Impressions | ⬜ | ✅ (unit test) | ✅ (unit test) | Widget content with `widget_id`, every other card's content once without it. |
 | Reduce Motion / removed animations | ⬜ | 🧩 | 🧩 | No cascade, no glow; fold is a plain swap. |
