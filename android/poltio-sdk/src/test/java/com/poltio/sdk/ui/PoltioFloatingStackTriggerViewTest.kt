@@ -36,14 +36,15 @@ class PoltioFloatingStackTriggerViewTest {
 
     private fun idleMain() = shadowOf(Looper.getMainLooper()).idle()
 
-    private fun stackWidget(cards: String = CARDS, position: String = "bottom-right", initialPosition: String? = null) = PoltioWidgetResponse(
+    private fun stackWidget(cards: String = CARDS, position: String = "bottom-right", initialPosition: String? = null, pillButton: String? = null) = PoltioWidgetResponse(
         publicId = "content_a",
         overlayOptions = PoltioOverlayOptions.fromJson(
             JSONObject()
                 .put("trigger-type", "stack")
                 .put("floating-position", position)
                 .put("floating-stack-cards", cards)
-                .apply { initialPosition?.let { put("floating-initial-position", it) } },
+                .apply { initialPosition?.let { put("floating-initial-position", it) } }
+                .apply { pillButton?.let { put("floating-stack-pill-button", it) } },
         ),
         widgetId = 77,
     )
@@ -154,6 +155,12 @@ class PoltioFloatingStackTriggerViewTest {
     @Test
     fun `a collapsed start shows the pill`() {
         assertEquals(PoltioFloatingStackTriggerView.TriggerState.FOLDED, stackView(stackWidget(initialPosition = "collapsed")).state)
+    }
+
+    @Test
+    fun `the pill's label holds its button text`() {
+        val pill = stackView(stackWidget(initialPosition = "collapsed", pillButton = "View")).pillView
+        assertEquals("Skincare Let's find your routine View. Shows all cards.", pill.contentDescription)
     }
 
     private companion object {

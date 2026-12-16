@@ -2209,6 +2209,10 @@ final class PoltioSDKTests: XCTestCase {
             let view = try pillContents(stackOptions(initialPosition: "collapsed", pillButton: "View"))
             XCTAssertTrue(view.texts.contains("VIEW"))
             XCTAssertEqual(view.symbols, 0)
+
+            let options = stackOptions(initialPosition: "collapsed", pillButton: "View")
+            let labelled = try PoltioFloatingStackTriggerView(widget: PoltioWidgetResponse(publicId: "content_a", overlayOptions: options), cards: XCTUnwrap(options.stackCards)) { _ in }
+            XCTAssertEqual(labelled.pillView.accessibilityLabel, "Skincare Let's find your routine View", "the label holds the pill's visible text (WCAG 2.5.3)")
         }
     #endif
 

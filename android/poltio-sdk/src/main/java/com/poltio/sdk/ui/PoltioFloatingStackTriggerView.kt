@@ -186,7 +186,7 @@ internal class PoltioFloatingStackTriggerView(
         addAtCorner(closeButton, CLOSE_SIZE, CLOSE_SIZE, offsetX = closeX, offsetY = closeY, cornerW = cardW, cornerH = cardH)
 
         pillView.setOnClickListener { handlePillTap() }
-        pillView.contentDescription = PoltioTriggerAccessibility.label(cards[0].title, cards[0].desc) + ". Shows all cards."
+        pillView.contentDescription = PoltioTriggerAccessibility.label(cards[0].title, cards[0].desc, options.stackPillButton) + ". Shows all cards."
         // As wide as its content, up to web's 21em; absolute LEFT/RIGHT, like addAtCorner.
         addView(
             pillView,

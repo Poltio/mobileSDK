@@ -144,7 +144,7 @@
             pillView.addTarget(self, action: #selector(handlePillTap), for: .touchUpInside)
             PoltioTriggerAccessibility.configure(
                 pillView,
-                label: PoltioTriggerAccessibility.label(from: [cards[0].title, cards[0].desc]),
+                label: PoltioTriggerAccessibility.label(from: [cards[0].title, cards[0].desc, options.stackPillButton]),
                 hint: "Shows all cards."
             )
             // As wide as its content, up to web's 21em.
