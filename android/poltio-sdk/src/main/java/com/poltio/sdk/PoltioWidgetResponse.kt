@@ -328,6 +328,11 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
     /** The folded pill's button text (`floating-stack-pill-button`); empty shows a chevron. */
     val stackPillButton: String get() = field("floating-stack-pill-button")?.trim().orEmpty()
 
+    /** A stack text size (`floating-stack-<name>-size`, px at web's 16px desktop scale, 10–20) in the
+     * trigger's em, so it scales like web's; null keeps the built-in size. */
+    fun stackTextSize(name: String): Float? =
+        field("floating-stack-$name-size")?.trim()?.toFloatOrNull()?.takeIf { it in 10f..20f }?.let { it / 16f }
+
     // MARK: - box
 
     val floatingImg: String? get() = field("floating-img")

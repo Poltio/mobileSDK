@@ -2240,6 +2240,8 @@ final class PoltioSDKTests: XCTestCase {
           "floating-title": "ignored by the stack",
           "floating-stack-cards": \(encodedCards),
           "floating-stack-pill-button": " View ",
+          "floating-stack-title-size": "18",
+          "floating-stack-desc-size": "4",
           "mobile": {"floating-stack-format": "compact"}
         }}
         """
@@ -2248,6 +2250,9 @@ final class PoltioSDKTests: XCTestCase {
 
         XCTAssertTrue(options.isStackTrigger)
         XCTAssertFalse(options.isCardTrigger, "a stack's own copy must not make it a card trigger")
+        XCTAssertEqual(options.stackTextSize("title"), 18.0 / 16, "px at web's 16px scale, in em")
+        XCTAssertNil(options.stackTextSize("desc"), "outside 10-20 keeps the built-in size")
+        XCTAssertNil(options.stackTextSize("button"))
         XCTAssertEqual(options.triggerType, "stack")
         XCTAssertTrue(options.isStackCompact)
         let stack = try XCTUnwrap(options.stackCards)

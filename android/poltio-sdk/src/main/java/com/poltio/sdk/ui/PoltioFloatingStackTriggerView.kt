@@ -388,6 +388,9 @@ internal class PoltioStackCardView(
     val style: Style,
     options: PoltioOverlayOptions,
 ) : FrameLayout(context) {
+    private val titleSize = { fallback: Float -> options.stackTextSize("title") ?: fallback }
+    private val descSize = { fallback: Float -> options.stackTextSize("desc") ?: fallback }
+    private val buttonSize = { fallback: Float -> options.stackTextSize("button") ?: fallback }
 
     enum class Style { CARD, UP, SIDE, COMPACT, PILL }
 
@@ -442,16 +445,17 @@ internal class PoltioStackCardView(
                 }
                 head.addView(imageSlot(4.5f, ring), LinearLayout.LayoutParams(px(4.5f), px(4.5f)))
                 val name = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-                name.addView(text(card.title, 1.05f, textColor, bold, lines = 2))
+                name.addView(text(card.title, titleSize(1.05f), textColor, bold, lines = 2))
                 name.addView(line(textColor), LinearLayout.LayoutParams(px(1.6f), context.dp(2f)).apply { topMargin = px(0.5f) })
                 head.addView(name, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = px(0.65f) })
                 body.addView(head)
-                val desc = text(card.desc, 0.85f, textColor, regular, lines = 3).apply { setLineSpacing(px(0.17f).toFloat(), 1f) }
+                val desc = text(card.desc, descSize(0.85f), textColor, regular, lines = 3).apply { setLineSpacing(px(0.17f).toFloat(), 1f) }
                 body.addView(desc, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = px(0.75f) })
                 // Pushes START to the bottom.
                 body.addView(View(context), LinearLayout.LayoutParams(0, 0, 1f))
-                val cta = gloss(text(buttonText.uppercase(Locale.getDefault()), 0.85f, Color.WHITE, bold, spacing = 0.1f).apply { setPadding(px(0.85f), 0, px(0.85f), 0) }, buttonColor, 0.85f)
-                body.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(2.75f * 0.85f)).apply { topMargin = px(0.55f) })
+                val size = buttonSize(0.85f)
+                val cta = gloss(text(buttonText.uppercase(Locale.getDefault()), size, Color.WHITE, bold, spacing = 0.1f).apply { setPadding(px(size), 0, px(size), 0) }, buttonColor, size)
+                body.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(2.75f * size)).apply { topMargin = px(0.55f) })
                 addView(body, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             }
             Style.UP -> {
@@ -494,7 +498,7 @@ internal class PoltioStackCardView(
                     setPadding(px(0.45f), 0, px(0.6f), 0)
                 }
                 body.addView(imageSlot(2.85f, ring), LinearLayout.LayoutParams(px(2.85f), px(2.85f)))
-                body.addView(text(card.title, 0.95f, textColor, bold), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                body.addView(text(card.title, titleSize(0.95f), textColor, bold), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     leftMargin = px(0.6f)
                     rightMargin = px(0.6f)
                 })
@@ -509,14 +513,14 @@ internal class PoltioStackCardView(
                 }
                 body.addView(imageSlot(3.3f, ring), LinearLayout.LayoutParams(px(3.3f), px(3.3f)))
                 val texts = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-                texts.addView(text(card.title, 0.95f, textColor, bold))
+                texts.addView(text(card.title, titleSize(0.95f), textColor, bold))
                 if (!options.isStackCompact) {
                     texts.addView(line(textColor), LinearLayout.LayoutParams(px(1.3f), context.dp(2f)).apply {
                         topMargin = px(0.3f)
                         bottomMargin = px(0.25f)
                     })
                 }
-                if (!card.desc.isNullOrBlank()) texts.addView(text(card.desc, 0.75f, textColor, regular))
+                if (!card.desc.isNullOrBlank()) texts.addView(text(card.desc, descSize(0.75f), textColor, regular))
                 // Past web's max width, the texts truncate before the button does.
                 body.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     leftMargin = px(0.7f)
@@ -527,8 +531,9 @@ internal class PoltioStackCardView(
                 if (pillText.isEmpty()) {
                     body.addView(gloss(ChevronGlyphView(context, down = options.verticalPosition == "top"), buttonColor, 1f), LinearLayout.LayoutParams(px(2.4f), px(2.4f)))
                 } else {
-                    val cta = gloss(text(pillText.uppercase(Locale.getDefault()), 0.75f, Color.WHITE, bold, spacing = 0.1f).apply { setPadding(px(1.1f * 0.75f), 0, px(1.1f * 0.75f), 0) }, buttonColor, 0.75f)
-                    body.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(2.4f * 0.75f)))
+                    val size = buttonSize(0.75f)
+                    val cta = gloss(text(pillText.uppercase(Locale.getDefault()), size, Color.WHITE, bold, spacing = 0.1f).apply { setPadding(px(1.1f * size), 0, px(1.1f * size), 0) }, buttonColor, size)
+                    body.addView(cta, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(2.4f * size)))
                 }
                 addView(body, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
             }

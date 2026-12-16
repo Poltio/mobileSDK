@@ -366,6 +366,9 @@
             let textColor = PoltioOverlayOptions.resolvedColor(card.textColor, fallback: .white)
             let buttonColor = PoltioOverlayOptions.resolvedColor(card.buttonBg, fallback: Self.darker(cardColor))
             let font = { (size: CGFloat, weight: UIFont.Weight) in options.resolvedFont(size: size * em, weight: weight) }
+            let titleSize = { (fallback: CGFloat) in options.stackTextSize("title") ?? fallback }
+            let descSize = { (fallback: CGFloat) in options.stackTextSize("desc") ?? fallback }
+            let buttonSize = { (fallback: CGFloat) in options.stackTextSize("button") ?? fallback }
 
             // A slab of milky glass lifted off the page.
             pressGlow.shadowColor = cardColor.cgColor
@@ -438,13 +441,13 @@
             switch style {
             case .card:
                 let head = image(4.5)
-                let title = Self.label(card.title, font: font(1.05, .bold), color: textColor, lines: 2)
+                let title = Self.label(card.title, font: font(titleSize(1.05), .bold), color: textColor, lines: 2)
                 let name = UIStackView(arrangedSubviews: [title, Self.line(width: 1.6 * em, color: textColor)])
                 name.axis = .vertical
                 name.alignment = .leading
                 name.spacing = 0.5 * em
-                let desc = Self.label(card.desc ?? "", font: font(0.85, .regular), color: textColor, lines: 3, lineSpacing: 0.2 * 0.85 * em)
-                let button = cta(buttonText.isEmpty ? "Start" : buttonText, 0.85, 1)
+                let desc = Self.label(card.desc ?? "", font: font(descSize(0.85), .regular), color: textColor, lines: 3, lineSpacing: 0.2 * descSize(0.85) * em)
+                let button = cta(buttonText.isEmpty ? "Start" : buttonText, buttonSize(0.85), 1)
                 [head, name, desc, button].forEach(surface.addSubview)
                 name.translatesAutoresizingMaskIntoConstraints = false
                 NSLayoutConstraint.activate([
@@ -460,7 +463,7 @@
                     button.leftAnchor.constraint(equalTo: surface.leftAnchor, constant: em),
                     button.rightAnchor.constraint(equalTo: surface.rightAnchor, constant: -em),
                     button.bottomAnchor.constraint(equalTo: surface.bottomAnchor, constant: -em),
-                    button.heightAnchor.constraint(equalToConstant: 2.75 * 0.85 * em),
+                    button.heightAnchor.constraint(equalToConstant: 2.75 * buttonSize(0.85) * em),
                 ])
             case .up:
                 // Its full-size image moves into the strip showing past the front card's edge, beside a
@@ -489,7 +492,7 @@
                 addSpine(font: font(0.75, .bold), color: textColor, onLeft: onLeft)
             case .compact:
                 let head = image(2.85)
-                let title = Self.label(card.title, font: font(0.95, .bold), color: textColor)
+                let title = Self.label(card.title, font: font(titleSize(0.95), .bold), color: textColor)
                 let arrowIcon = UIImageView(image: UIImage(systemName: "arrow.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 0.85 * em, weight: .bold)))
                 arrowIcon.tintColor = textColor
                 let arrow = PoltioStackGlossView(color: buttonColor, content: arrowIcon, unit: em)
@@ -507,10 +510,10 @@
                 ])
             case .pill:
                 let head = image(3.3)
-                let title = Self.label(card.title, font: font(0.95, .bold), color: textColor)
+                let title = Self.label(card.title, font: font(titleSize(0.95), .bold), color: textColor)
                 let line = Self.line(width: 1.3 * em, color: textColor)
                 line.isHidden = options.isStackCompact
-                let desc = Self.label(card.desc ?? "", font: font(0.75, .regular), color: textColor)
+                let desc = Self.label(card.desc ?? "", font: font(descSize(0.75), .regular), color: textColor)
                 desc.isHidden = card.desc?.isEmpty ?? true
                 let texts = UIStackView(arrangedSubviews: [title, line, desc])
                 texts.translatesAutoresizingMaskIntoConstraints = false
@@ -529,7 +532,7 @@
                     button = PoltioStackGlossView(color: buttonColor, content: chevron, unit: em)
                     button.widthAnchor.constraint(equalTo: button.heightAnchor).isActive = true
                 } else {
-                    button = cta(pillText, 0.75, 1.1)
+                    button = cta(pillText, buttonSize(0.75), 1.1)
                 }
                 [head, texts, button].forEach(surface.addSubview)
                 NSLayoutConstraint.activate([
@@ -540,7 +543,7 @@
                     button.leftAnchor.constraint(equalTo: texts.rightAnchor, constant: 0.7 * em),
                     button.rightAnchor.constraint(equalTo: surface.rightAnchor, constant: -0.55 * em),
                     button.centerYAnchor.constraint(equalTo: surface.centerYAnchor),
-                    button.heightAnchor.constraint(equalToConstant: (pillText.isEmpty ? 2.4 : 2.4 * 0.75) * em),
+                    button.heightAnchor.constraint(equalToConstant: (pillText.isEmpty ? 2.4 : 2.4 * buttonSize(0.75)) * em),
                 ])
             }
 

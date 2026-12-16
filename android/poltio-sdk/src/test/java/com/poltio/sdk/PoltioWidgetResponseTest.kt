@@ -94,6 +94,8 @@ class PoltioWidgetResponseTest {
                     .put("floating-title", "ignored by the stack")
                     .put("floating-stack-cards", cards)
                     .put("floating-stack-pill-button", " View ")
+                    .put("floating-stack-title-size", "18")
+                    .put("floating-stack-desc-size", "4")
                     .put("mobile", JSONObject().put("floating-stack-format", "compact")),
             )
 
@@ -104,6 +106,9 @@ class PoltioWidgetResponseTest {
         assertEquals("stack", options.triggerType)
         assertTrue(options.isStackCompact)
         assertEquals("View", options.stackPillButton)
+        assertEquals("px at web's 16px scale, in em", 18f / 16f, options.stackTextSize("title"))
+        assertNull("outside 10-20 keeps the built-in size", options.stackTextSize("desc"))
+        assertNull(options.stackTextSize("button"))
         assertEquals("empty shows a chevron", "", stackOptions("[]").stackPillButton)
         val stack = options.stackCards!!
         assertEquals(

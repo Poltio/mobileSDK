@@ -434,6 +434,15 @@ struct PoltioOverlayOptions: Codable, Equatable {
         field("floating-stack-pill-button")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
+    /// A stack text size (`floating-stack-<name>-size`, px at web's 16px desktop scale, 10–20) in the
+    /// trigger's em, so it scales like web's; `nil` keeps the built-in size.
+    func stackTextSize(_ name: String) -> CGFloat? {
+        guard let raw = field("floating-stack-\(name)-size")?.trimmingCharacters(in: .whitespaces),
+              let px = Double(raw), (10 ... 20).contains(px)
+        else { return nil }
+        return CGFloat(px / 16)
+    }
+
     // MARK: - box
 
     /// Image path or URL for floating trigger, respecting mobile overrides if present.
