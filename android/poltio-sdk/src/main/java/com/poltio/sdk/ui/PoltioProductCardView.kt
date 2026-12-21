@@ -11,6 +11,7 @@ import com.poltio.sdk.PoltioColorParser
 import com.poltio.sdk.PoltioExecutors
 import com.poltio.sdk.PoltioLogger
 import com.poltio.sdk.PoltioProductCard
+import java.lang.ref.WeakReference
 
 /**
  * The product card tile. With `floating-product-fit-row` it fills the size the host gives it
@@ -43,7 +44,7 @@ internal class PoltioProductCardView(context: Context, private val card: PoltioP
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val image = bitmap
-        if (options.productFitRow || image == null || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+        if (options.productFitRow || image == null || image.width <= 0 || MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             return
         }
@@ -64,17 +65,21 @@ internal class PoltioProductCardView(context: Context, private val card: PoltioP
     private fun loadImage() {
         val url = options.resolvedProductImageUrl ?: return
         val maxPx = resources.displayMetrics.widthPixels
+        // A download can outlive the screen: hold the view (and its Activity) weakly until it lands.
+        val viewRef = WeakReference(this)
+        val tileCard = card
         PoltioExecutors.io.execute {
             val loaded = runCatching { downloadBytes(url)?.let { decodeSampled(it, maxPx) } }.getOrNull()
             if (loaded == null) {
                 PoltioLogger.warning { "Product card image failed to load from '$url'." }
                 return@execute
             }
-            card.bitmap = loaded
+            tileCard.bitmap = loaded
             PoltioExecutors.runOnMain {
-                bitmap = loaded
-                requestLayout()
-                invalidate()
+                val view = viewRef.get() ?: return@runOnMain
+                view.bitmap = loaded
+                view.requestLayout()
+                view.invalidate()
             }
         }
     }
