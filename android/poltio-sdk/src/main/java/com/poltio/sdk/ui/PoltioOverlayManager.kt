@@ -158,6 +158,11 @@ internal object PoltioOverlayManager {
         pendingTrigger = null
 
         val options = widget.overlayOptions
+        if (options.isProductCardTrigger) {
+            PoltioLogger.debug { "Widget '${widget.publicId}' is a product card: no floating trigger, the tile goes to PoltioSDK.onProductCard." }
+            hideTriggerOnMain()
+            return
+        }
         if (!(options.isBoxTrigger || options.isPillTrigger || options.isCardTrigger)) {
             PoltioLogger.warning { "Trigger type '${options.triggerType ?: "none"}' is not currently handled (supported: 'box', 'pill', 'card')." }
             hideTriggerOnMain()
