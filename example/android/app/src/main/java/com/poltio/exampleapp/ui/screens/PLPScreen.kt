@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HelpOutline
@@ -32,7 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.poltio.exampleapp.models.SampleCatalog
 import com.poltio.exampleapp.services.PoltioSDKPlaceholder
-import com.poltio.exampleapp.ui.components.ProductCard
+import com.poltio.exampleapp.ui.components.ProductCardState
+import com.poltio.exampleapp.ui.components.productRowsWithTile
 
 @Composable
 fun PLPScreen(
@@ -40,6 +40,7 @@ fun PLPScreen(
     onNavigateProduct: (String) -> Unit
 ) {
     val products = SampleCatalog.getByCategory(category)
+    val card = ProductCardState.card
 
     LaunchedEffect(category) {
         PoltioSDKPlaceholder.trackScreen("Category / $category", url = "poltiodemo://plp/${category.lowercase()}")
@@ -115,11 +116,7 @@ fun PLPScreen(
             }
         }
 
-        // Product Cards
-        items(products) { product ->
-            ProductCard(product = product) {
-                onNavigateProduct(product.id)
-            }
-        }
+        // Product Cards, with the Poltio product card tile when the screen has one
+        productRowsWithTile(products, card, onNavigateProduct)
     }
 }

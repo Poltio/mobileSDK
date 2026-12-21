@@ -8,11 +8,6 @@ struct PLPView: View {
         Product.sampleProducts.filter { $0.category == category }
     }
 
-    let columns = [
-        GridItem(.flexible(), spacing: 16),
-        GridItem(.flexible(), spacing: 16),
-    ]
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -40,16 +35,9 @@ struct PLPView: View {
                     .cornerRadius(16)
                     .padding(.horizontal)
 
-                // Product Grid
-                LazyVGrid(columns: columns, spacing: 16) {
-                    ForEach(categoryProducts) { product in
-                        NavigationLink(destination: PDPView(product: product)) {
-                            ProductCardView(product: product)
-                                .frame(height: 250)
-                        }
-                    }
-                }
-                .padding(.horizontal)
+                // Product Grid, with the Poltio product card tile when the screen has one
+                ProductGrid(products: categoryProducts)
+                    .padding(.horizontal)
             }
             .padding(.vertical)
         }
