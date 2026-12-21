@@ -150,9 +150,15 @@ struct PoltioOverlayOptions: Codable, Equatable {
         rawTriggerType == "pill"
     }
 
+    /// `product_card`: no floating trigger, an image tile the host places in its own grid
+    /// (`PoltioSDK.onProductCard`).
+    var isProductCardTrigger: Bool {
+        rawTriggerType == "product_card"
+    }
+
     /// Convenience check for card trigger type (rounded slideover/card trigger).
     var isCardTrigger: Bool {
-        if isBoxTrigger || isPillTrigger {
+        if isBoxTrigger || isPillTrigger || isProductCardTrigger {
             return false
         }
         if let raw = rawTriggerType, raw == "card" || raw == "slideover" || raw == Self.cardDesignType2025 {
@@ -311,8 +317,7 @@ struct PoltioOverlayOptions: Codable, Equatable {
         field("floating-svg")
     }
 
-    /// Whether the product-card variant is enabled. No native product_card trigger exists yet;
-    /// decoded for parity only.
+    /// Whether a card, pill or box trigger also comes with a product card tile.
     var productCardEnabled: Bool {
         Self.boolValue(field("floating-product-card-enabled"), default: false)
     }
@@ -499,7 +504,70 @@ struct PoltioOverlayOptions: Codable, Equatable {
         Self.boolValue(field("floating-box-full-image-mode"), default: false)
     }
 
-    // MARK: - product_card (decoded for parity; no native product_card trigger exists yet)
+    // MARK: - product_card
+
+    /// The tile fills the cell the host gives it (`productImageFitContain`, `productImageAnchor`,
+    /// `productBgColor`); off, it keeps the image's own ratio.
+    var productFitRow: Bool {
+        Self.boolValue(field("floating-product-fit-row"), default: false)
+    }
+
+    /// `floating-product-image-fit: contain`; anything else is `cover`, as on the web.
+    var productImageFitContain: Bool {
+        field("floating-product-image-fit")?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "contain"
+    }
+
+    var productImagePosition: String? {
+        field("floating-product-image-position")
+    }
+
+    var productBgColor: String? {
+        field("floating-product-bg-color")
+    }
+
+    /// `floating-product-image-position` (CSS `object-position`) as the share of the free space
+    /// left of and above the image: keywords and percentages; anything else is the centre.
+    var productImageAnchor: (x: Double, y: Double) {
+        func fraction(_ token: String) -> Double {
+            switch token {
+            case "left", "top": return 0
+            case "right", "bottom": return 1
+            default:
+                guard token.hasSuffix("%"), let percent = Double(token.dropLast()) else { return 0.5 }
+                return percent / 100
+            }
+        }
+        let vertical = ["top", "bottom"]
+        var tokens = (productImagePosition ?? "").lowercased().split(whereSeparator: \.isWhitespace).prefix(2).map(String.init)
+        switch tokens.count {
+        case 0: return (0.5, 0.5)
+        case 1: tokens = vertical.contains(tokens[0]) ? ["center", tokens[0]] : [tokens[0], "center"]
+        default: if vertical.contains(tokens[0]) || ["left", "right"].contains(tokens[1]) {
+                tokens.swapAt(0, 1)
+            }
+        }
+        return (fraction(tokens[0]), fraction(tokens[1]))
+    }
+
+    /// The tile image. The dashboard stores a path in the `poltio` bucket (its own preview loads it
+    /// from there); a full URL is used as is.
+    var resolvedProductImageUrl: URL? {
+        guard let raw = productImage?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
+        if raw.hasPrefix("http://") || raw.hasPrefix("https://") {
+            return URL(string: raw)
+        }
+        return URL(string: "https://storage.googleapis.com/poltio/" + raw.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
+    }
+
+    var productChildNumber: String? {
+        field("floating-product-child-number")
+    }
+
+    var productImage: String? {
+        field("floating-product-image")
+    }
+
+    // Web-only: CSS selectors that place the tile in the page, with no native meaning.
 
     var productParent: String? {
         field("floating-product-parent")
@@ -511,14 +579,6 @@ struct PoltioOverlayOptions: Codable, Equatable {
 
     var productSibling: String? {
         field("floating-product-sibling")
-    }
-
-    var productChildNumber: String? {
-        field("floating-product-child-number")
-    }
-
-    var productImage: String? {
-        field("floating-product-image")
     }
 
     // MARK: - iframe (decoded for parity; DOM-embedding only, no native equivalent)
@@ -784,6 +844,10 @@ struct PoltioOverlayOptions: Codable, Equatable {
         productSibling: String? = nil,
         productChildNumber: String? = nil,
         productImage: String? = nil,
+        productFitRow: String? = nil,
+        productImageFit: String? = nil,
+        productImagePosition: String? = nil,
+        productBgColor: String? = nil,
         parentId: String? = nil,
         parentClassName: String? = nil,
         parentHeight: String? = nil,
@@ -857,6 +921,10 @@ struct PoltioOverlayOptions: Codable, Equatable {
         set("floating-product-sibling", productSibling)
         set("floating-product-child-number", productChildNumber)
         set("floating-product-image", productImage)
+        set("floating-product-fit-row", productFitRow)
+        set("floating-product-image-fit", productImageFit)
+        set("floating-product-image-position", productImagePosition)
+        set("floating-product-bg-color", productBgColor)
         set("floating-parent-id", parentId)
         set("floating-parent-class-name", parentClassName)
         set("floating-parent-height", parentHeight)
