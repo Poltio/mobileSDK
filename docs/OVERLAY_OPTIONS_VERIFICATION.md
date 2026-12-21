@@ -370,8 +370,9 @@ platform difference rather than something to remove for stricter web parity.
 
 - (`floatingScrollThreshold` moved out of this list — see "Feature added — card now reveals on
   scroll" below, it's now implemented, matching `boxOpenOnScroll` before it.)
-- `productCardEnabled` and all `product_card`-section fields — no native `product_card` trigger
-  exists yet on either platform (out of scope for this pass).
+- `floating-product-parent`, `-parent-number`, `-sibling`, `-tag`, `-flush`, `-visible-when`
+  (`product_card` section) — CSS selectors and page markup that place the web tile; the host app
+  places the native tile itself (`onProductCard`).
 - `parentId` / `parentClassName` / `parentHeight` (`iframe` section) — DOM-embedding-only, no native
   equivalent possible.
 - `floatingDesignType` / `floatingDisplayType` — only consumed indirectly (trigger-type resolution
@@ -416,7 +417,7 @@ don't have a `Web` column yet — add one when a param in that table is next tes
 | `floating-svg` | ✅ | ✅ | tested on card (widget 401) — the custom phone-icon SVG renders correctly in place of the sparkle icon, on both platforms, using the same shared `PoltioTriggerIconLoader` already fixed for the pill icon-color bug earlier this session. |
 | `floating-scroll-threshold` | ✅ | ✅ | **Feature added this session** for the card trigger — see "Feature added — card now reveals on scroll" section below. Default 300pt/dp, matching web's `scrollThreshold ?? 300`; tested at `"50"` for a fast live confirmation. |
 | `floating-zindex` | ⬜ | 🧩 | Android elevation mapping added earlier this session, not yet visually confirmed (needs a competing overlay to be meaningful) — still low priority, not chased this round either. |
-| `floating-product-card-enabled` | ➖ | ➖ | no native product_card trigger |
+| `floating-product-card-enabled` | 🧩 | 🧩 | a card, pill or box with it also hands `onProductCard` a tile; unit-tested, not yet tried on a device |
 
 ### card (widget 401)
 
@@ -538,9 +539,21 @@ enabled — since it's now the live demonstration of the new default box behavio
 opens on scroll, auto-collapses again. The earlier `floating-img`/`full-image-mode`/`resize` test
 values are no longer set, but both were independently confirmed working in the previous round.)
 
-### product_card — out of scope (no native trigger)
+### product_card
 
-All `➖` — see "Known, accepted gaps" above.
+The host app places the tile (`PoltioSDK.onProductCard`, `card.makeView()`); see the README.
+No backend change: `/sdk/mobile/v1/widget` already returns these fields.
+
+| Attribute | iOS | Android | Notes |
+|---|---|---|---|
+| `trigger-type: product_card` | 🧩 | 🧩 | no floating trigger; the tile goes to `onProductCard`, `nil`/`null` on screens without one |
+| `floating-product-image` | 🧩 | 🧩 | a full URL is used as is; the dashboard's bucket path loads from `https://storage.googleapis.com/poltio/<path>`, as its own preview does |
+| `floating-product-child-number` | 🧩 | 🧩 | `card.position`, 1-based, default 1 |
+| `floating-product-fit-row` | 🧩 | 🧩 | on: fills the host cell; off: keeps the image's ratio |
+| `floating-product-image-fit` | 🧩 | 🧩 | `cover` (default) or `contain`, fit row only |
+| `floating-product-image-position` | 🧩 | 🧩 | CSS `object-position` keywords and percentages, fit row only |
+| `floating-product-bg-color` | 🧩 | 🧩 | behind the image, fit row only |
+| `floating-product-parent`, `-parent-number`, `-sibling`, `-tag`, `-flush`, `-visible-when` | ➖ | ➖ | web page placement, see "Known, accepted gaps" |
 
 ### iframe — out of scope (DOM-only)
 

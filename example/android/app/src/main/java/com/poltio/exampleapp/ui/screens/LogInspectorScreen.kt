@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,7 +30,7 @@ import com.poltio.exampleapp.services.LogType
 import com.poltio.exampleapp.services.PoltioSDKPlaceholder
 
 @Composable
-fun LogInspectorScreen() {
+fun LogInspectorScreen(onOpenProductCardDemo: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -47,6 +48,10 @@ fun LogInspectorScreen() {
             fontSize = 13.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         )
+
+        OutlinedButton(onClick = onOpenProductCardDemo, modifier = Modifier.padding(top = 8.dp)) {
+            Text("Product Card Demo ($PRODUCT_CARD_DEMO_URL)")
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 
