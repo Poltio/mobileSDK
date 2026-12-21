@@ -34,17 +34,19 @@ fun PoltioProductCardTile(card: PoltioProductCard) {
     }
 }
 
+private const val TILE_KEY = "poltio-product-card"
+
 /** Product rows with the Poltio tile at the position set on the dashboard, or after the last product. */
 fun LazyListScope.productRowsWithTile(
     products: List<Product>,
     card: PoltioProductCard?,
     onNavigateProduct: (String) -> Unit,
 ) {
+    // Stable keys: the tile arriving or moving keeps each row's state.
+    val tileIndex = card?.let { minOf(it.position - 1, products.size) } ?: -1
     products.forEachIndexed { index, product ->
-        if (card != null && index == card.position - 1) item { PoltioProductCardTile(card) }
-        item { ProductCard(product = product) { onNavigateProduct(product.id) } }
+        if (card != null && index == tileIndex) item(key = TILE_KEY) { PoltioProductCardTile(card) }
+        item(key = product.id) { ProductCard(product = product) { onNavigateProduct(product.id) } }
     }
-    if (card != null && card.position > products.size) {
-        item { PoltioProductCardTile(card) }
-    }
+    if (card != null && tileIndex == products.size) item(key = TILE_KEY) { PoltioProductCardTile(card) }
 }

@@ -28,19 +28,39 @@ struct ProductGrid: View {
         GridItem(.flexible(), spacing: 16),
     ]
 
+    /// One grid item per cell, so the tile arriving shifts the products without SwiftUI losing track of them.
+    private enum Cell: Identifiable {
+        case product(Product)
+        case tile(PoltioProductCard)
+
+        var id: String {
+            switch self {
+            case let .product(product): product.id
+            case .tile: "poltio-product-card"
+            }
+        }
+    }
+
+    private var cells: [Cell] {
+        var cells = products.map(Cell.product)
+        if let card = productCard.card {
+            cells.insert(.tile(card), at: min(card.position - 1, cells.count))
+        }
+        return cells
+    }
+
     var body: some View {
         LazyVGrid(columns: columns, spacing: 16) {
-            ForEach(Array(products.enumerated()), id: \.element.id) { index, product in
-                if let card = productCard.card, index == card.position - 1 {
+            ForEach(cells) { cell in
+                switch cell {
+                case let .product(product):
+                    NavigationLink(destination: PDPView(product: product)) {
+                        ProductCardView(product: product)
+                            .frame(height: 250)
+                    }
+                case let .tile(card):
                     tile(card)
                 }
-                NavigationLink(destination: PDPView(product: product)) {
-                    ProductCardView(product: product)
-                        .frame(height: 250)
-                }
-            }
-            if let card = productCard.card, card.position > products.count {
-                tile(card)
             }
         }
     }
