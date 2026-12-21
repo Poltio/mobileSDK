@@ -40,6 +40,7 @@ final class PoltioProductCardTests: XCTestCase {
         XCTAssertFalse(options.productImageFitContain)
         XCTAssertEqual(options.resolvedProductImageUrl?.absoluteString, "https://cdn.example.com/a.png")
         XCTAssertNil(PoltioOverlayOptions(productImage: "  ").resolvedProductImageUrl)
+        XCTAssertEqual(PoltioOverlayOptions(productImage: "widget/summer sale.jpg").resolvedProductImageUrl?.absoluteString, "https://storage.googleapis.com/poltio/widget/summer%20sale.jpg")
     }
 
     func testProductImageAnchorReadsObjectPosition() {

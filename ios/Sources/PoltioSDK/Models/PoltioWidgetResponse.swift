@@ -556,7 +556,10 @@ struct PoltioOverlayOptions: Codable, Equatable {
         if raw.hasPrefix("http://") || raw.hasPrefix("https://") {
             return URL(string: raw)
         }
-        return URL(string: "https://storage.googleapis.com/poltio/" + raw.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
+        let path = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        // An uploaded file name can hold spaces, which `URL(string:)` rejects before iOS 17.
+        guard let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        return URL(string: "https://storage.googleapis.com/poltio/" + encoded)
     }
 
     var productChildNumber: String? {
