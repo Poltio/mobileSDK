@@ -25,9 +25,11 @@ class PoltioProductCard internal constructor(
 
     /**
      * A standalone `product_card` reports its impression from the tile. Alongside a card, pill or
-     * box trigger, the floating trigger reports it instead, as on the web.
+     * box trigger, the floating trigger reports it instead, as on the web, unless
+     * `floating-hide-button` hides that trigger, which then never reports.
      */
-    internal var needsImpression: Boolean = widget.overlayOptions.isProductCardTrigger
+    internal var needsImpression: Boolean =
+        widget.overlayOptions.isProductCardTrigger || widget.overlayOptions.hideButton
         private set
 
     /** The downloaded image, kept so a recycled grid cell doesn't fetch it again. */

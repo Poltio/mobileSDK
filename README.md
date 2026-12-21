@@ -342,7 +342,8 @@ With "fit row" on the dashboard the tile fills the cell you give it (cover or co
 background colour); without it, it keeps the image's own ratio. A card, pill or box widget with
 "product card enabled" shows its floating trigger and hands you a tile as well. The mobile API
 returns one widget per screen, so a screen needs that option to get both. A standalone tile reports
-its impression when it first appears; alongside a floating trigger, the trigger reports it.
+its impression when it first appears; alongside a floating trigger, the trigger reports it, unless
+`floating-hide-button` hides that trigger.
 
 ---
 

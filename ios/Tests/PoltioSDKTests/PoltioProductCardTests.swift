@@ -73,7 +73,7 @@ final class PoltioProductCardTests: XCTestCase {
             XCTAssertNil(PoltioProductCard(widget: widget(PoltioOverlayOptions(triggerType: "box", productImage: image)), puid: nil))
         }
 
-        func testStandaloneTileReportsOnFirstAppearanceOnly() {
+        func testTileReportsWhenNoFloatingTriggerWillOnce() {
             let standalone = PoltioProductCard(widget: widget(PoltioOverlayOptions(triggerType: "product_card", productImage: image)), puid: nil)
             XCTAssertEqual(standalone?.needsImpression, true)
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
@@ -84,6 +84,9 @@ final class PoltioProductCardTests: XCTestCase {
 
             let alongsidePill = PoltioProductCard(widget: widget(PoltioOverlayOptions(triggerType: "pill", productCardEnabled: "true", productImage: image)), puid: nil)
             XCTAssertEqual(alongsidePill?.needsImpression, false, "The pill reports the impression")
+
+            let besideHiddenBox = PoltioProductCard(widget: widget(PoltioOverlayOptions(triggerType: "box", hideButton: "true", productCardEnabled: "true", productImage: image)), puid: nil)
+            XCTAssertEqual(besideHiddenBox?.needsImpression, true, "A hidden box never reports, so the tile does")
         }
 
         func testImageFrameCoversOrContainsAtTheAnchor() {

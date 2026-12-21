@@ -29,7 +29,8 @@
             self.widget = widget
             self.puid = puid
             position = max(1, Int(options.productChildNumber?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "") ?? 1)
-            needsImpression = options.isProductCardTrigger
+            // A hidden floating trigger never reports, so the tile does, as the web does.
+            needsImpression = options.isProductCardTrigger || options.hideButton
         }
 
         /// A new tile view: the dashboard image, which opens the widget when tapped. Call on the main

@@ -96,7 +96,7 @@ class PoltioProductCardTest {
     }
 
     @Test
-    fun `only a standalone tile reports its impression, once`() {
+    fun `the tile reports when no floating trigger will, once`() {
         val standalone = card("""{"trigger-type":"product_card","floating-product-image":"$image"}""")!!
         assertTrue(standalone.needsImpression)
         standalone.tileDidAppear()
@@ -104,6 +104,9 @@ class PoltioProductCardTest {
 
         val alongsidePill = card("""{"trigger-type":"pill","floating-product-card-enabled":"true","floating-product-image":"$image"}""")!!
         assertFalse("The pill reports the impression", alongsidePill.needsImpression)
+
+        val besideHiddenBox = card("""{"trigger-type":"box","floating-hide-button":"true","floating-product-card-enabled":"true","floating-product-image":"$image"}""")!!
+        assertTrue("A hidden box never reports, so the tile does", besideHiddenBox.needsImpression)
     }
 
     @Test
