@@ -51,6 +51,14 @@ import kotlin.math.sin
 /** Web's em on phones (13px): the stack's sizes are web's, in em, as dp. */
 private const val EM = 13f
 
+/** The largest font scale the stack's text follows: its cards are fixed in size and larger text
+ * would clip. */
+internal const val STACK_MAX_FONT_SCALE = 1.2f
+
+/** Text [em] in px, following the system font scale up to [STACK_MAX_FONT_SCALE]. */
+internal fun Context.stackTextPx(em: Float) =
+    em * EM * resources.displayMetrics.density * minOf(resources.configuration.fontScale, STACK_MAX_FONT_SCALE)
+
 /** The warm tone of web's shadows and shades. */
 private val SHADE = Color.rgb(40, 22, 12)
 
@@ -141,7 +149,10 @@ internal class PoltioFloatingStackTriggerView(
     val pillView = PoltioStackCardView(context, cards[0], PoltioStackCardView.Style.PILL, options)
 
     private var scrollUnfoldListener: ((Activity) -> Unit)? = null
-    private val foldRemembered: Boolean
+
+    /** How far a `center` stack moves up so its front card, not the room for the back cards, is
+     * centred, as on iOS. */
+    val centerShift: Float get() = context.dp((totalH - cardH) / 2).toFloat()
 
     init {
         clipChildren = false
@@ -193,7 +204,7 @@ internal class PoltioFloatingStackTriggerView(
             LayoutParams(LayoutParams.WRAP_CONTENT, context.dp(PILL_H), (if (fanX > 0) Gravity.LEFT else Gravity.RIGHT) or (if (fanY > 0) Gravity.TOP else Gravity.BOTTOM)),
         )
 
-        foldRemembered = PoltioTriggerDismissalStore.isDismissed(context, foldKey(widget.publicId))
+        val foldRemembered = PoltioTriggerDismissalStore.isDismissed(context, foldKey(widget.publicId))
         val startsCollapsed = options.floatingInitialPosition?.trim()?.lowercase() == "collapsed"
         state = if (foldRemembered || startsCollapsed) TriggerState.FOLDED else TriggerState.FANNED
         if (state == TriggerState.FANNED) fanOut(animated = true) else showPill(animated = false)
@@ -244,7 +255,7 @@ internal class PoltioFloatingStackTriggerView(
         super.onAttachedToWindow()
         // A collapsed start fans out once the host scrolls past the threshold, like web; a
         // remembered fold stays folded.
-        if (state == TriggerState.FOLDED && !foldRemembered && scrollUnfoldListener == null) {
+        if (state == TriggerState.FOLDED && scrollUnfoldListener == null && !PoltioTriggerDismissalStore.isDismissed(context, foldKey(widget.publicId))) {
             val activity = context.findActivity() ?: return
             val viewRef = java.lang.ref.WeakReference(this)
             val listener: (Activity) -> Unit = { scrolledActivity ->
@@ -373,6 +384,8 @@ internal class PoltioFloatingStackTriggerView(
 
     private fun handlePillTap() {
         stopObservingScroll()
+        // Reopened, the cards stay open on later screens, like web.
+        PoltioTriggerDismissalStore.clearDismissal(context, foldKey(widget.publicId))
         setState(TriggerState.FANNED, animated = true)
     }
 }
@@ -603,7 +616,7 @@ internal class PoltioStackCardView(
     private fun text(value: String?, sizeEm: Float, color: Int, typeface: Typeface, lines: Int = 1, spacing: Float = 0f) = TextView(context).apply {
         text = value
         setTextColor(color)
-        textSize = sizeEm * EM
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, context.stackTextPx(sizeEm))
         this.typeface = typeface
         maxLines = lines
         ellipsize = TextUtils.TruncateAt.END
@@ -686,7 +699,7 @@ internal class PoltioStackCardView(
     /** The side card's vertical label behind a short line: read upward when the strip is on the
      * left, downward when it's on the right. */
     private class SpineView(context: Context, title: String, color: Int, typeface: Typeface, private val upward: Boolean) : View(context) {
-        private val unit = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 0.75f * EM, resources.displayMetrics)
+        private val unit = context.stackTextPx(0.75f)
         private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             this.color = color
             this.typeface = typeface

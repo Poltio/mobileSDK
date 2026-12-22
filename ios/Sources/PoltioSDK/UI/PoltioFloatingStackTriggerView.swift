@@ -51,6 +51,8 @@
 
         /// Pending scroll-past-threshold reveal of a collapsed start.
         private var scrollUnfoldToken: PoltioScrollObserver.ScrollPastToken?
+        /// The cascade waits for a window: off screen UIKit would skip it and the glow would start early.
+        private var entrancePending = true
 
         init(widget: PoltioWidgetResponse, cards: [PoltioStackCard], onOpenCard: @escaping (PoltioStackCard) -> Void) {
             self.widget = widget
@@ -69,7 +71,7 @@
 
             setupView()
             if state == .fanned {
-                fanOut(animated: true)
+                fanOut(animated: false)
             } else {
                 showPill(animated: false)
                 // A collapsed start unfolds once the host scrolls past the threshold, like web; a
@@ -87,6 +89,15 @@
 
         deinit {
             scrollUnfoldToken.map(PoltioScrollObserver.cancelScrollPast)
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil, entrancePending else { return }
+            entrancePending = false
+            if state == .fanned {
+                fanOut(animated: true)
+            }
         }
 
         private func setupView() {
@@ -300,6 +311,8 @@
 
         @objc private func handlePillTap() {
             stopObservingScroll()
+            // Reopened, the cards stay open on later screens, like web.
+            PoltioTriggerDismissalStore.clearDismissal(publicId: Self.foldKey(publicId: widget.publicId))
             setState(.fanned, animated: true)
         }
 

@@ -264,6 +264,7 @@ internal object PoltioOverlayManager {
                 presentWidgetWebView(card.content, widget.widgetId, puid, options)
             }.also {
                 pinTrigger(it, container, vertical, horizontal, horizontalInsetDp = 16f, verticalInsetDp = 24f, avoidSystemBars = true)
+                if (vertical == "center") it.translationY -= it.centerShift
             }
             options.isPillTrigger -> PoltioFloatingPillTriggerView(activity, widget, onOpenWidget, onDismissForever).also {
                 pinTrigger(it, container, vertical, horizontal, horizontalInsetDp = 16f, verticalInsetDp = 70f, avoidSystemBars = true)

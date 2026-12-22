@@ -2176,6 +2176,23 @@ final class PoltioSDKTests: XCTestCase {
             XCTAssertEqual(next.state, .folded)
             next.pillView.simulateTap()
             XCTAssertEqual(next.state, .fanned)
+            XCTAssertFalse(PoltioTriggerDismissalStore.isDismissed(publicId: foldKey))
+            let reopened = PoltioFloatingStackTriggerView(widget: widget, cards: cards) { _ in }
+            XCTAssertEqual(reopened.state, .fanned, "reopening the cards forgets the fold")
+        }
+
+        func testStackCascadeWaitsForTheWindow() throws {
+            let widget = PoltioWidgetResponse(publicId: "content_a", overlayOptions: stackOptions())
+            let view = try PoltioFloatingStackTriggerView(widget: widget, cards: XCTUnwrap(widget.overlayOptions.stackCards)) { _ in }
+            XCTAssertNil(view.cardViews[1].layer.animationKeys(), "nothing animates off screen")
+            XCTAssertEqual(view.cardViews[1].alpha, 1, "laid out in place until it's on screen")
+
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+            window.addSubview(view)
+            defer { view.removeFromSuperview() }
+            if !UIAccessibility.isReduceMotionEnabled {
+                XCTAssertNotNil(view.cardViews[1].layer.animationKeys(), "the cascade plays once on screen")
+            }
         }
 
         func testCollapsedStackStartsAsThePillAndCompactDrawsPills() throws {

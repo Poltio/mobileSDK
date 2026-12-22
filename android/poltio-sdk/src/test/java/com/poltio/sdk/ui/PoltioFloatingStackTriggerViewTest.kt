@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.poltio.sdk.PoltioOverlayOptions
 import com.poltio.sdk.PoltioTriggerDismissalStore
@@ -20,6 +21,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import kotlin.math.abs
 
@@ -150,6 +152,44 @@ class PoltioFloatingStackTriggerViewTest {
         assertEquals(PoltioFloatingStackTriggerView.TriggerState.FOLDED, next.state)
         next.pillView.performClick()
         assertEquals(PoltioFloatingStackTriggerView.TriggerState.FANNED, next.state)
+        assertFalse(PoltioTriggerDismissalStore.isDismissed(application, key))
+        assertEquals("reopening the cards forgets the fold", PoltioFloatingStackTriggerView.TriggerState.FANNED, stackView().state)
+    }
+
+    @Test
+    fun `text follows the font scale only up to what the fixed cards hold`() {
+        fun View.texts(): List<TextView> = when (this) {
+            is TextView -> listOf(this)
+            is ViewGroup -> (0 until childCount).flatMap { getChildAt(it).texts() }
+            else -> emptyList()
+        }
+        RuntimeEnvironment.setFontScale(2f)
+        try {
+            val title = stackView().cardViews[0].texts().first { it.text == "Skincare" }
+            val density = application.resources.displayMetrics.density
+            assertEquals(1.05f * 13f * density * STACK_MAX_FONT_SCALE, title.textSize, 0.01f)
+        } finally {
+            RuntimeEnvironment.setFontScale(1f)
+        }
+    }
+
+    @Test
+    fun `a centred stack centres its front card, as on iOS`() {
+        PoltioOverlayManager.attach(application)
+        val controller = Robolectric.buildActivity(Activity::class.java).create().start().resume()
+        val original = PoltioOverlayManager.ctaViewReporter
+        PoltioOverlayManager.ctaViewReporter = {}
+        try {
+            PoltioOverlayManager.showTrigger(stackWidget(position = "center-right"), puid = null)
+            idleMain()
+            val stack = shownTrigger(controller.get()) as PoltioFloatingStackTriggerView
+            val inset = stack.context.resources.displayMetrics.density * 24f
+            assertTrue(stack.centerShift > 0)
+            assertEquals(-inset - stack.centerShift, stack.translationY, 1f)
+        } finally {
+            PoltioOverlayManager.ctaViewReporter = original
+            controller.destroy()
+        }
     }
 
     @Test

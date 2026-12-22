@@ -23,6 +23,13 @@ enum PoltioTriggerDismissalStore {
         save(stored)
     }
 
+    /// Forgets `publicId`'s dismissal, as when the visitor reopens what they folded.
+    static func clearDismissal(publicId: String) {
+        var stored = load()
+        guard stored.removeValue(forKey: publicId) != nil else { return }
+        save(stored)
+    }
+
     #if DEBUG
         /// Clears all persisted dismissals. Used exclusively for unit testing.
         static func reset() {

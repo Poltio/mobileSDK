@@ -35,6 +35,13 @@ internal object PoltioTriggerDismissalStore {
         save(context, stored)
     }
 
+    /** Forgets [publicId]'s dismissal, as when the visitor reopens what they folded. */
+    @Synchronized
+    fun clearDismissal(context: Context, publicId: String) {
+        val stored = load(context).toMutableMap()
+        if (stored.remove(publicId) != null) save(context, stored)
+    }
+
     /** Clears all persisted dismissals. Used exclusively for unit testing. */
     fun reset(context: Context) {
         prefs(context).edit().remove(STORAGE_KEY).apply()

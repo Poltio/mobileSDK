@@ -565,7 +565,7 @@ side), rimless glass with light pooled in the corners and a soft bevel, glass-ri
 | `floating-stack-desc-size` | ⬜ | ✅ (unit test) | 🧩 | The description text size in px at web's 16px scale (10–20), the same on every card and the pill; scales with the trigger like web. Empty or out of range keeps the built-in size. |
 | `floating-stack-button-size` | ⬜ | ✅ (unit test) | 🧩 | The button text size in px at web's 16px scale (10–20), the same on every card and the pill; scales with the trigger like web. Empty or out of range keeps the built-in size. |
 | Pressed state (web's hover) | ⬜ | 🧩 | 🧩 | Pressing a card or the pill gives its tint 0.2 more opacity and a glow in the card color. |
-| × → pill, 48h memory | ⬜ | ✅ | ⬜ | × folds into the glass pill tile with its own START; the next stack started folded and the pill brought the cards back (iOS 26.5 simulator). Fold memory unit-tested (`stack-fold:<public id>` key in `PoltioTriggerDismissalStore`, trigger itself not dismissed). |
+| × → pill, 48h memory | ⬜ | ✅ | ⬜ | × folds into the glass pill tile with its own START; the next stack started folded and the pill brought the cards back (iOS 26.5 simulator). Fold memory unit-tested (`stack-fold:<public id>` key in `PoltioTriggerDismissalStore`, trigger itself not dismissed); reopening from the pill clears it, like web. |
 | Impressions | ⬜ | ✅ (unit test) | ✅ (unit test) | Widget content with `widget_id`, every other card's content once without it. |
 | Reduce Motion / removed animations | ⬜ | 🧩 | 🧩 | No cascade, no glow; fold is a plain swap. |
 
