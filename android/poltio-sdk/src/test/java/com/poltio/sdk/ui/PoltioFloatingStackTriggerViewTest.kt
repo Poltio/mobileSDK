@@ -193,6 +193,24 @@ class PoltioFloatingStackTriggerViewTest {
     }
 
     @Test
+    fun `a bottom stack clears the app's bottom navigation bar, like the box`() {
+        PoltioOverlayManager.attach(application)
+        val controller = Robolectric.buildActivity(Activity::class.java).create().start().resume()
+        val original = PoltioOverlayManager.ctaViewReporter
+        PoltioOverlayManager.ctaViewReporter = {}
+        try {
+            PoltioOverlayManager.showTrigger(stackWidget(position = "bottom-right"), puid = null)
+            idleMain()
+            val stack = shownTrigger(controller.get())!!
+            val params = stack.layoutParams as FrameLayout.LayoutParams
+            assertEquals(stack.context.resources.displayMetrics.density * 88f, params.bottomMargin.toFloat(), 1f)
+        } finally {
+            PoltioOverlayManager.ctaViewReporter = original
+            controller.destroy()
+        }
+    }
+
+    @Test
     fun `a collapsed start shows the pill`() {
         assertEquals(PoltioFloatingStackTriggerView.TriggerState.FOLDED, stackView(stackWidget(initialPosition = "collapsed")).state)
     }

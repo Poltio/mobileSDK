@@ -204,6 +204,8 @@ struct SDKStatusView: View {
     /// cards open the contents of the demo screens' own stage widgets, so each one opens for real.
     enum SampleStackWidget {
         private static let demoURLs = ["poltiodemo://home", "poltiodemo://plp/phones", "poltiodemo://plp/tvs"]
+        // The web stack test page's card image; the demo widgets' own images are trigger banners, not card photos.
+        private static let cardImage = "https://storage.googleapis.com/poltio/widget/cosmetics.png"
         private static let looks: [[String: Any]] = [
             ["title": "Shopping Assistant", "desc": "Let's find what fits you", "button": "Start", "bg": "#f2a38f", "button_bg": "#b8324a", "opacity": "60"],
             ["title": "Phone Finder", "desc": "Pick your next phone", "button": "Start", "bg": "#8fb8f2", "button_bg": "#2a4fa0", "opacity": "60"],
@@ -236,7 +238,7 @@ struct SDKStatusView: View {
                     return
                 }
                 let cards = zip(widgets, looks).map { widget, look in
-                    look.merging(["content": widget.publicId, "image": widget.overlayOptions.floatingImg ?? ""]) { _, new in new }
+                    look.merging(["content": widget.publicId, "image": cardImage]) { _, new in new }
                 }
                 guard let data = try? JSONSerialization.data(withJSONObject: cards), let json = String(data: data, encoding: .utf8) else { return }
                 let options = PoltioOverlayOptions(triggerType: "stack", floatingInitialPosition: "active", floatingPosition: "bottom-right", stackCards: json, stackFormat: format)

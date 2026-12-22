@@ -131,7 +131,7 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
         fun resolvedImageUrl(path: String?, cdnPrefix: String): String? {
             val trimmed = path?.trim()
             if (trimmed.isNullOrEmpty()) return null
-            if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed
+            if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) return trimmed
             return "${cdnPrefix.trim('/')}/${trimmed.trim('/')}"
         }
 

@@ -762,7 +762,8 @@ struct PoltioOverlayOptions: Codable, Equatable {
         guard let path = path?.trimmingCharacters(in: .whitespacesAndNewlines), !path.isEmpty else {
             return nil
         }
-        if path.hasPrefix("http://") || path.hasPrefix("https://") {
+        let scheme = path.prefix(8).lowercased()
+        if scheme.hasPrefix("http://") || scheme.hasPrefix("https://") {
             return URL(string: path)
         }
         let cleanPath = path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))

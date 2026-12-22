@@ -263,7 +263,9 @@ internal object PoltioOverlayManager {
                 // Each card opens its own content; the widget id stays the trigger's.
                 presentWidgetWebView(card.content, widget.widgetId, puid, options)
             }.also {
-                pinTrigger(it, container, vertical, horizontal, horizontalInsetDp = 16f, verticalInsetDp = 24f, avoidSystemBars = true)
+                // Docked low like the box, so it clears bottom navigation bars the same way.
+                val inset = if (vertical == "top" || vertical == "center") 24f else BOX_DEFAULT_BOTTOM_INSET_DP
+                pinTrigger(it, container, vertical, horizontal, horizontalInsetDp = 16f, verticalInsetDp = inset, avoidSystemBars = true)
                 if (vertical == "center") it.translationY -= it.centerShift
             }
             options.isPillTrigger -> PoltioFloatingPillTriggerView(activity, widget, onOpenWidget, onDismissForever).also {

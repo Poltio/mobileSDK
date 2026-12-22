@@ -19,6 +19,9 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object SampleStackWidget {
     private val demoUrls = listOf("poltiodemo://home", "poltiodemo://plp/phones", "poltiodemo://plp/tvs")
+
+    // The web stack test page's card image; the demo widgets' own images are trigger banners, not card photos.
+    private const val CARD_IMAGE = "https://storage.googleapis.com/poltio/widget/cosmetics.png"
     private val looks = listOf(
         listOf("Shopping Assistant", "Let's find what fits you", "#f2a38f", "#b8324a", "60"),
         listOf("Phone Finder", "Pick your next phone", "#8fb8f2", "#2a4fa0", "60"),
@@ -55,7 +58,7 @@ object SampleStackWidget {
                     .put("bg", bg)
                     .put("button_bg", buttonBg)
                     .put("opacity", opacity)
-                    .put("image", widget.overlayOptions.floatingImg ?: ""),
+                    .put("image", CARD_IMAGE),
             )
         }
         val options = PoltioOverlayOptions.fromJson(

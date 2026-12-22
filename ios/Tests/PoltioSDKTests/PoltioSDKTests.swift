@@ -722,6 +722,11 @@ final class PoltioSDKTests: XCTestCase {
             absoluteOptions.resolvedImageUrl()?.absoluteString,
             "https://example.com/image.jpg"
         )
+        XCTAssertEqual(
+            PoltioOverlayOptions(floatingImg: "HTTPS://example.com/image.jpg").resolvedImageUrl()?.absoluteString,
+            "HTTPS://example.com/image.jpg",
+            "a scheme in capitals is still absolute"
+        )
 
         let emptySvgFallbackOptions = PoltioOverlayOptions(
             floatingImg: "widget/box-default.png",
