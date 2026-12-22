@@ -3,6 +3,8 @@ package com.poltio.sdk
 import android.view.Gravity
 import androidx.annotation.ColorInt
 import org.json.JSONObject
+import java.net.URI
+import java.net.URLDecoder
 
 /** Represents the response payload from `/sdk/mobile/v1/widget`. */
 internal data class PoltioWidgetResponse(
@@ -361,7 +363,13 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
             val raw = productImage?.trim()
             if (raw.isNullOrEmpty()) return null
             if (raw.startsWith("http://") || raw.startsWith("https://")) return raw
-            return "https://storage.googleapis.com/poltio/" + raw.trim('/')
+            val path = raw.trim('/')
+            // Decoded first so a path already written with `%28` isn't encoded twice (a stray `%` keeps
+            // the raw path); URI then encodes a space or non-ASCII name, as iOS does.
+            val decoded = runCatching { URLDecoder.decode(path.replace("+", "%2B"), "UTF-8") }.getOrDefault(path)
+            return runCatching {
+                URI("https", "storage.googleapis.com", "/poltio/$decoded", null).toASCIIString()
+            }.getOrNull()
         }
 
     // Web-only: CSS selectors that place the tile in the page, with no native meaning.

@@ -68,6 +68,10 @@ class PoltioProductCardTest {
         assertFalse(options.productImageFitContain)
         assertEquals("https://cdn.example.com/a.png", options.resolvedProductImageUrl)
         assertNull(options("""{"floating-product-image": "  "}""").resolvedProductImageUrl)
+        val bucket = "https://storage.googleapis.com/poltio/"
+        assertEquals("${bucket}widget/summer%20sale.jpg", options("""{"floating-product-image": "widget/summer sale.jpg"}""").resolvedProductImageUrl)
+        assertEquals("Not encoded twice", "${bucket}widget/summer%20sale.jpg", options("""{"floating-product-image": "widget/summer%20sale.jpg"}""").resolvedProductImageUrl)
+        assertEquals("${bucket}content/photo(1).jpg", options("""{"floating-product-image": "content/photo%281%29.jpg"}""").resolvedProductImageUrl)
     }
 
     @Test
