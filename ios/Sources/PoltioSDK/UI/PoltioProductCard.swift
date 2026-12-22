@@ -15,8 +15,11 @@
         let widget: PoltioWidgetResponse
         let puid: String?
         /// A standalone `product_card` reports its impression from the tile. Alongside a card, pill or
-        /// box trigger, the floating trigger reports it instead, as on the web.
+        /// box trigger, the floating trigger reports it instead, as on the web, unless
+        /// `floating-hide-button` hides that trigger.
         private(set) var needsImpression: Bool
+        /// The tile image once loaded, so a rebuilt cell shows it at once. Main thread only.
+        var image: UIImage?
 
         /// `nil` unless the widget is a `product_card`, or a card, pill or box with
         /// `floating-product-card-enabled`, and has an image to show.
@@ -73,7 +76,11 @@
             addSubview(imageView)
             addTarget(self, action: #selector(didTap), for: .touchUpInside)
             PoltioTriggerAccessibility.configure(self, label: PoltioTriggerAccessibility.label(from: [options.floatingTitle]))
-            loadImage(from: options.resolvedProductImageUrl)
+            if let image = card.image {
+                show(image)
+            } else {
+                loadImage(from: options.resolvedProductImageUrl)
+            }
         }
 
         @available(*, unavailable)
@@ -129,7 +136,7 @@
 
         private func loadImage(from url: URL?) {
             guard let url else { return }
-            task = URLSession.shared.dataTask(with: url) { [weak self] data, _, error in
+            task = URLSession.shared.dataTask(with: url) { [weak self, card = card] data, _, error in
                 guard let data, let image = UIImage(data: data) else {
                     if (error as? URLError)?.code != .cancelled {
                         PoltioLogger.warning("Product card image failed to load from '\(url)'.")
@@ -137,6 +144,7 @@
                     return
                 }
                 DispatchQueue.main.async {
+                    card.image = image
                     self?.show(image)
                 }
             }

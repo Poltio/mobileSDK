@@ -557,8 +557,10 @@ struct PoltioOverlayOptions: Codable, Equatable {
             return URL(string: raw)
         }
         let path = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        // An uploaded file name can hold spaces, which `URL(string:)` rejects before iOS 17.
-        guard let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
+        // Decoded first so a path already written with `%28` isn't encoded twice; a space still gets
+        // encoded, which `URL(string:)` needs before iOS 17.
+        let decoded = path.removingPercentEncoding ?? path
+        guard let encoded = decoded.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return nil }
         return URL(string: "https://storage.googleapis.com/poltio/" + encoded)
     }
 

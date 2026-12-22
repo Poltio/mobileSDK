@@ -41,6 +41,8 @@ final class PoltioProductCardTests: XCTestCase {
         XCTAssertEqual(options.resolvedProductImageUrl?.absoluteString, "https://cdn.example.com/a.png")
         XCTAssertNil(PoltioOverlayOptions(productImage: "  ").resolvedProductImageUrl)
         XCTAssertEqual(PoltioOverlayOptions(productImage: "widget/summer sale.jpg").resolvedProductImageUrl?.absoluteString, "https://storage.googleapis.com/poltio/widget/summer%20sale.jpg")
+        XCTAssertEqual(PoltioOverlayOptions(productImage: "widget/summer%20sale.jpg").resolvedProductImageUrl?.absoluteString, "https://storage.googleapis.com/poltio/widget/summer%20sale.jpg", "Not encoded twice")
+        XCTAssertEqual(PoltioOverlayOptions(productImage: "content/photo%281%29.jpg").resolvedProductImageUrl?.absoluteString, "https://storage.googleapis.com/poltio/content/photo(1).jpg")
     }
 
     func testProductImageAnchorReadsObjectPosition() {
@@ -87,6 +89,14 @@ final class PoltioProductCardTests: XCTestCase {
 
             let besideHiddenBox = PoltioProductCard(widget: widget(PoltioOverlayOptions(triggerType: "box", hideButton: "true", productCardEnabled: "true", productImage: image)), puid: nil)
             XCTAssertEqual(besideHiddenBox?.needsImpression, true, "A hidden box never reports, so the tile does")
+        }
+
+        func testNewViewShowsTheImageAlreadyLoaded() {
+            let card = PoltioProductCard(widget: widget(PoltioOverlayOptions(triggerType: "product_card", productImage: image)), puid: nil)
+            let loaded = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 3)).image { _ in }
+            card?.image = loaded
+            let imageView = card?.makeView().subviews.compactMap { $0 as? UIImageView }.first
+            XCTAssertTrue(imageView?.image === loaded, "A rebuilt cell shows the image without loading it again")
         }
 
         func testImageFrameCoversOrContainsAtTheAnchor() {
