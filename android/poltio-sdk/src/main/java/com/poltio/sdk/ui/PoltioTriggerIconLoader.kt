@@ -84,18 +84,6 @@ internal class PoltioTriggerIconLoader(
         }
     }
 
-    private fun downloadBytes(urlString: String): ByteArray? {
-        val connection = URL(urlString).openConnection() as HttpURLConnection
-        return try {
-            connection.connectTimeout = 15_000
-            connection.readTimeout = 15_000
-            if (connection.responseCode !in 200..299) return null
-            connection.inputStream.use { it.readBytes() }
-        } finally {
-            connection.disconnect()
-        }
-    }
-
     private fun showImage(bitmap: Bitmap, anchor: View, onLoaded: () -> Unit) {
         val iv = ensureImageView(anchor)
         iv.setImageBitmap(bitmap)
@@ -190,4 +178,17 @@ internal class PoltioNonInteractiveWebView(context: Context) : WebView(context) 
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean = false
+}
+
+/** Fetches [urlString]'s body, or `null` for a non-2xx answer. Blocking: call off the main thread. */
+internal fun downloadBytes(urlString: String): ByteArray? {
+    val connection = URL(urlString).openConnection() as HttpURLConnection
+    return try {
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        if (connection.responseCode !in 200..299) return null
+        connection.inputStream.use { it.readBytes() }
+    } finally {
+        connection.disconnect()
+    }
 }

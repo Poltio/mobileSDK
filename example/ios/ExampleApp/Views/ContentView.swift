@@ -156,6 +156,13 @@ struct SDKStatusView: View {
                         }
                     #endif
 
+                    NavigationLink(destination: ProductCardDemoView()) {
+                        HStack {
+                            Image(systemName: "rectangle.grid.2x2")
+                                .foregroundColor(.pink)
+                            Text("Product Card Demo (\(ProductCardDemoView.trackedURL))")
+                        }
+                    }
                     Button(role: .destructive, action: {
                         PoltioSDK.hideTrigger()
                         eventStatusMessage = "Hidden Active Trigger Overlay"

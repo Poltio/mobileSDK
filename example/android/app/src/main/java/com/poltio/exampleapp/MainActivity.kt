@@ -34,6 +34,7 @@ import com.poltio.exampleapp.ui.screens.LogInspectorScreen
 import com.poltio.exampleapp.ui.screens.LookbookScreen
 import com.poltio.exampleapp.ui.screens.PDPScreen
 import com.poltio.exampleapp.ui.screens.PLPScreen
+import com.poltio.exampleapp.ui.screens.ProductCardDemoScreen
 import com.poltio.exampleapp.ui.theme.PoltioTheme
 
 class MainActivity : ComponentActivity() {
@@ -144,7 +145,12 @@ fun TechStoreApp() {
             }
 
             composable(Screen.Logs.route) {
-                LogInspectorScreen()
+                LogInspectorScreen(onOpenProductCardDemo = { navController.navigate("product-card") })
+            }
+
+            // Reached from the Logs tab: a sixth tab would crowd the bar.
+            composable("product-card") {
+                ProductCardDemoScreen(onNavigateProduct = { productId -> navController.navigate("product/$productId") })
             }
         }
     }

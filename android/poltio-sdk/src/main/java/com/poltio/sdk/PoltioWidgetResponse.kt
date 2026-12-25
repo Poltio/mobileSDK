@@ -4,6 +4,8 @@ import android.view.Gravity
 import androidx.annotation.ColorInt
 import org.json.JSONArray
 import org.json.JSONObject
+import java.net.URI
+import java.net.URLDecoder
 
 /** Represents the response payload from `/sdk/mobile/v1/widget`. */
 internal data class PoltioWidgetResponse(
@@ -192,10 +194,13 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
     /** Convenience check for the stack ("Multi") trigger type: 2–5 glass cards, each opening its own content. */
     val isStackTrigger: Boolean get() = rawTriggerType == "stack"
 
+    /** `product_card`: no floating trigger, an image tile the host places in its own grid ([PoltioSDK.onProductCard]). */
+    val isProductCardTrigger: Boolean get() = rawTriggerType == "product_card"
+
     /** Convenience check for card trigger type (rounded slideover/card trigger). */
     val isCardTrigger: Boolean
         get() {
-            if (isBoxTrigger || isPillTrigger || isStackTrigger) return false
+            if (isBoxTrigger || isPillTrigger || isStackTrigger || isProductCardTrigger) return false
             val raw = rawTriggerType
             if (raw == "card" || raw == "slideover" || raw == CARD_DESIGN_TYPE_2025) return true
             val designType = floatingDesignType?.trim()?.lowercase()
@@ -271,7 +276,7 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
 
     val floatingSvg: String? get() = field("floating-svg")
 
-    /** Whether the product-card variant is enabled. No native product_card trigger exists yet; decoded for parity only. */
+    /** Whether a card, pill or box trigger also comes with a product card tile. */
     val productCardEnabled: Boolean get() = boolValue(field("floating-product-card-enabled"), false)
 
     // MARK: - card
@@ -362,13 +367,63 @@ internal class PoltioOverlayOptions private constructor(private val fields: Map<
     val boxResize: Double get() = numericValue(field("floating-box-resize")) ?: 1.0
     val boxFullImageMode: Boolean get() = boolValue(field("floating-box-full-image-mode"), false)
 
-    // MARK: - product_card (decoded for parity; no native product_card trigger exists yet)
+    // MARK: - product_card
 
+    val productChildNumber: String? get() = field("floating-product-child-number")
+    val productImage: String? get() = field("floating-product-image")
+
+    /** The tile fills the cell the host gives it; off, it keeps the image's own ratio. */
+    val productFitRow: Boolean get() = boolValue(field("floating-product-fit-row"), false)
+
+    /** `floating-product-image-fit: contain`; anything else is `cover`, as on the web. */
+    val productImageFitContain: Boolean get() = field("floating-product-image-fit")?.trim()?.lowercase() == "contain"
+    val productImagePosition: String? get() = field("floating-product-image-position")
+    val productBgColor: String? get() = field("floating-product-bg-color")
+
+    /**
+     * `floating-product-image-position` (CSS `object-position`) as the share of the free space left
+     * of and above the image: keywords and percentages; anything else is the centre.
+     */
+    val productImageAnchor: Pair<Float, Float>
+        get() {
+            fun fraction(token: String): Float = when (token) {
+                "left", "top" -> 0f
+                "right", "bottom" -> 1f
+                else -> if (token.endsWith("%")) token.dropLast(1).toFloatOrNull()?.div(100f) ?: 0.5f else 0.5f
+            }
+            val vertical = listOf("top", "bottom")
+            var tokens = productImagePosition.orEmpty().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
+            tokens = when {
+                tokens.isEmpty() -> return 0.5f to 0.5f
+                tokens.size == 1 -> if (tokens[0] in vertical) listOf("center", tokens[0]) else listOf(tokens[0], "center")
+                tokens[0] in vertical || tokens[1] in listOf("left", "right") -> tokens.reversed()
+                else -> tokens
+            }
+            return fraction(tokens[0]) to fraction(tokens[1])
+        }
+
+    /**
+     * The tile image. The dashboard stores a path in the `poltio` bucket (its own preview loads it
+     * from there); a full URL is used as is.
+     */
+    val resolvedProductImageUrl: String?
+        get() {
+            val raw = productImage?.trim()
+            if (raw.isNullOrEmpty()) return null
+            if (raw.startsWith("http://") || raw.startsWith("https://")) return raw
+            val path = raw.trim('/')
+            // Decoded first so a path already written with `%28` isn't encoded twice (a stray `%` keeps
+            // the raw path); URI then encodes a space or non-ASCII name, as iOS does.
+            val decoded = runCatching { URLDecoder.decode(path.replace("+", "%2B"), "UTF-8") }.getOrDefault(path)
+            return runCatching {
+                URI("https", "storage.googleapis.com", "/poltio/$decoded", null).toASCIIString()
+            }.getOrNull()
+        }
+
+    // Web-only: CSS selectors that place the tile in the page, with no native meaning.
     val productParent: String? get() = field("floating-product-parent")
     val productParentNumber: String? get() = field("floating-product-parent-number")
     val productSibling: String? get() = field("floating-product-sibling")
-    val productChildNumber: String? get() = field("floating-product-child-number")
-    val productImage: String? get() = field("floating-product-image")
 
     // MARK: - iframe (decoded for parity; DOM-embedding only, no native equivalent)
 

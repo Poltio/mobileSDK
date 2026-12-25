@@ -47,6 +47,16 @@ fun interface PoltioAddToCartHandler {
     fun onAddToCart(item: PoltioCartItem): Boolean
 }
 
+/** Receives the tracked screen's product card tile; see [PoltioSDK.onProductCard]. */
+fun interface PoltioProductCardListener {
+    /**
+     * Called on the main thread after each tracked screen resolves.
+     *
+     * @param card The screen's tile, or `null` when it has none: remove any tile you placed earlier.
+     */
+    fun onProductCard(card: PoltioProductCard?)
+}
+
 /**
  * Main entry point for the Poltio Android SDK. A plain Kotlin `object` since the SDK is
  * process-wide singleton state — there is no `PoltioSDK.shared` indirection like on iOS. Every
@@ -195,6 +205,7 @@ object PoltioSDK {
         onWidgetEvent = null
         onOpenUrl = null
         onAddToCart = null
+        onProductCard = null
         PoltioLogger.logLevel = PoltioLogLevel.WARNING
     }
 
@@ -374,10 +385,12 @@ object PoltioSDK {
                 is CachedWidgetResult.Widget -> {
                     PoltioLogger.debug { "Using cached widget response for '$targetURL' (public_id: ${cached.response.publicId})." }
                     PoltioOverlayManager.showTrigger(cached.response, activePuid)
+                    deliverProductCard(cached.response, activePuid)
                 }
                 CachedWidgetResult.NoWidget -> {
                     PoltioLogger.debug { "Using cached negative widget resolution for '$targetURL' (no widget)." }
                     PoltioOverlayManager.hideTrigger()
+                    deliverProductCard(null, null)
                 }
             }
             return
@@ -401,8 +414,10 @@ object PoltioSDK {
             result.onSuccess { widget ->
                 widgetCache.set(CachedWidgetResult.Widget(widget), targetURL)
                 PoltioOverlayManager.showTrigger(widget, activePuid)
+                deliverProductCard(widget, activePuid)
             }.onFailure { error ->
                 PoltioOverlayManager.hideTrigger()
+                deliverProductCard(null, null)
                 if (error is PoltioNoWidgetException) {
                     widgetCache.set(CachedWidgetResult.NoWidget, targetURL)
                 }
@@ -575,6 +590,27 @@ object PoltioSDK {
     @JvmStatic
     @Volatile
     var onAddToCart: PoltioAddToCartHandler? = null
+
+    /**
+     * Optional listener for the `product_card` trigger: an image tile your app places in its own
+     * product grid (the SDK can't add an item to an adapter it doesn't own). Called on the main
+     * thread after each tracked screen resolves, with that screen's tile or `null`:
+     *
+     * ```kotlin
+     * PoltioSDK.onProductCard = PoltioProductCardListener { card ->
+     *     adapter.setTile(card?.makeView(context), card?.position)
+     * }
+     * ```
+     */
+    @JvmStatic
+    @Volatile
+    var onProductCard: PoltioProductCardListener? = null
+
+    /** Hands the tracked screen's tile, or `null`, to [onProductCard] on the main thread. */
+    private fun deliverProductCard(widget: PoltioWidgetResponse?, puid: String?) {
+        val card = widget?.let { PoltioProductCard.from(it, puid) }
+        PoltioExecutors.runOnMain { onProductCard?.onProductCard(card) }
+    }
 
     // MARK: - Internal Helpers
 

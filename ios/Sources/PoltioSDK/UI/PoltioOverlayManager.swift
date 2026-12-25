@@ -88,6 +88,12 @@
                 pendingShowWorkItem?.cancel()
                 pendingShowWorkItem = nil
 
+                guard !widget.overlayOptions.isProductCardTrigger else {
+                    PoltioLogger.debug("Widget '\(widget.publicId)' is a product card: no floating trigger, the tile goes to PoltioSDK.onProductCard.")
+                    hideTrigger()
+                    return
+                }
+
                 let options = widget.overlayOptions
                 if let reason = Self.unsupportedTriggerReason(options) {
                     PoltioLogger.warning("Floating trigger for widget '\(widget.publicId)' skipped: \(reason).")
