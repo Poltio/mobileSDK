@@ -109,6 +109,9 @@ class PoltioOverlayOptionsTest {
 
         val absolute = options("""{"floating_img": "https://cdn.example.com/x.png"}""")
         assertEquals("https://cdn.example.com/x.png", absolute.resolvedImageUrl())
+
+        val capitals = options("""{"floating_img": "HTTPS://cdn.example.com/x.png"}""")
+        assertEquals("a scheme in capitals is still absolute", "HTTPS://cdn.example.com/x.png", capitals.resolvedImageUrl())
     }
 
     @Test
