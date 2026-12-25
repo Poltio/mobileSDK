@@ -171,6 +171,9 @@ public final class PoltioSDK {
                 PoltioSDK.onWidgetEvent = nil
                 PoltioSDK.onOpenURL = nil
                 PoltioSDK.onAddToCart = nil
+                #if canImport(UIKit)
+                    PoltioSDK.onProductCard = nil
+                #endif
             }
             PoltioLogger.logLevel = .warning
         }
@@ -316,11 +319,13 @@ public final class PoltioSDK {
                     #if canImport(UIKit)
                         PoltioOverlayManager.shared.showTrigger(widget: widgetResponse, puid: activePuid)
                     #endif
+                    deliverProductCard(for: widgetResponse, puid: activePuid)
                 case .noWidget:
                     PoltioLogger.debug("Using cached negative widget resolution for '\(targetURL)' (no widget).")
                     #if canImport(UIKit)
                         PoltioOverlayManager.shared.hideTrigger()
                     #endif
+                    deliverProductCard(for: nil, puid: nil)
                 }
                 return
             }
@@ -357,10 +362,12 @@ public final class PoltioSDK {
                     #if canImport(UIKit)
                         PoltioOverlayManager.shared.showTrigger(widget: widgetResponse, puid: activePuid)
                     #endif
+                    deliverProductCard(for: widgetResponse, puid: activePuid)
                 case let .failure(error):
                     #if canImport(UIKit)
                         PoltioOverlayManager.shared.hideTrigger()
                     #endif
+                    deliverProductCard(for: nil, puid: nil)
 
                     if (error as? URLError)?.code == .resourceUnavailable {
                         _widgetCache.set(result: .noWidget, for: targetURL)
@@ -467,8 +474,9 @@ public final class PoltioSDK {
 
     /// Reports a widget impression ("cta-view") to the backend. Called exactly once by
     /// `PoltioOverlayManager` each time a floating trigger is actually displayed on screen (including
-    /// when the widget came from cache) — never on resolution alone, and never for a trigger that's
-    /// suppressed (`floating-hide-button`, within its close-remember window, or an unsupported type).
+    /// when the widget came from cache), or by a standalone product card tile when it first appears —
+    /// never on resolution alone, and never for a trigger that's suppressed (`floating-hide-button`,
+    /// within its close-remember window, or an unsupported type).
     /// Fire-and-forget and safe to call before configuration; never blocks or throws.
     func reportCtaView(widget: PoltioWidgetResponse) {
         guard isInitialized, let key = clientKey else {
@@ -511,7 +519,26 @@ public final class PoltioSDK {
     /// handler is set).
     public static var onAddToCart: ((_ item: PoltioCartItem) -> Bool)?
 
+    #if canImport(UIKit)
+        /// Optional handler for the `product_card` trigger: an image tile your app places in its own
+        /// product grid. Called on the main thread after each tracked screen resolves, with that
+        /// screen's tile, or `nil` when it has none (remove any tile you placed earlier). Put
+        /// `card.makeView()` at `card.position`.
+        @available(iOSApplicationExtension, unavailable)
+        public static var onProductCard: ((_ card: PoltioProductCard?) -> Void)?
+    #endif
+
     // MARK: - Internal Helpers
+
+    /// Hands the tracked screen's product card tile, or `nil`, to `onProductCard` on the main thread.
+    private func deliverProductCard(for widget: PoltioWidgetResponse?, puid: String?) {
+        #if canImport(UIKit)
+            let card = widget.flatMap { PoltioProductCard(widget: $0, puid: puid) }
+            DispatchQueue.main.async {
+                PoltioSDK.onProductCard?(card)
+            }
+        #endif
+    }
 
     /// Checks whether an event name corresponds to a view event.
     func isViewEvent(_ eventName: String) -> Bool {

@@ -311,6 +311,40 @@ On iOS, `addToCart` is only accepted from `https://poltio.com` / `https://*.polt
 Android, any frame inside the widget can currently send it, so validate `productId` against your
 catalog before adding it.
 
+### Product card tiles (`onProductCard`)
+
+A widget set to the `product_card` trigger shows an image tile inside your product grid instead of a
+floating button. The SDK can't add a cell to a grid your own data source owns, so you place the tile
+and the SDK supplies the view. After each tracked screen resolves, `onProductCard` is called on the
+main thread with that screen's tile, or `nil` / `null` when it has none (remove any tile you placed
+earlier). Put `card.makeView()` at `card.position`: the 1-based index set on the dashboard, appended
+when the grid is shorter. A tap opens the widget.
+
+```swift
+// iOS
+PoltioSDK.onProductCard = { [weak self] card in
+    self?.productCard = card                    // insert or remove the tile in your grid
+}
+// in your cell, at card.position:
+let tile = card.makeView()                      // a UIView; wrap it in UIViewRepresentable for SwiftUI
+```
+
+```kotlin
+// Android
+PoltioSDK.onProductCard = PoltioProductCardListener { card ->
+    adapter.productCard = card                  // insert or remove the tile in your grid
+}
+// in your ViewHolder, at card.position:
+val tile = card.makeView(context)               // a View; wrap it in AndroidView for Compose
+```
+
+With "fit row" on the dashboard the tile fills the cell you give it (cover or contain, over the
+background colour); without it, it keeps the image's own ratio. A card, pill or box widget with
+"product card enabled" shows its floating trigger and hands you a tile as well. The mobile API
+returns one widget per screen, so a screen needs that option to get both. A standalone tile reports
+its impression when it first appears; alongside a floating trigger, the trigger reports it, unless
+`floating-hide-button` hides that trigger.
+
 ---
 
 ## 💰 Conversion Tracking (`recordPurchase`)

@@ -88,6 +88,12 @@
                 pendingShowWorkItem?.cancel()
                 pendingShowWorkItem = nil
 
+                guard !widget.overlayOptions.isProductCardTrigger else {
+                    PoltioLogger.debug("Widget '\(widget.publicId)' is a product card: no floating trigger, the tile goes to PoltioSDK.onProductCard.")
+                    hideTrigger()
+                    return
+                }
+
                 guard widget.overlayOptions.isBoxTrigger || widget.overlayOptions.isPillTrigger || widget.overlayOptions.isCardTrigger else {
                     PoltioLogger.warning("Trigger type '\(widget.overlayOptions.triggerType ?? "none")' is not currently handled (supported: 'box', 'pill', 'card').")
                     hideTrigger()

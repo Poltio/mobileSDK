@@ -17,6 +17,7 @@
 		A10000072C63000000000007 /* PDPView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000072C63000000000007 /* PDPView.swift */; };
 		A10000082C63000000000008 /* CardViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000082C63000000000008 /* CardViews.swift */; };
 		A10000092C63000000000009 /* LookbookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000092C63000000000009 /* LookbookView.swift */; };
+		A100000A2C6300000000000A /* ProductCardDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F100000A2C6300000000000A /* ProductCardDemoView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +30,7 @@
 		F10000072C63000000000007 /* PDPView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDPView.swift; sourceTree = "<group>"; };
 		F10000082C63000000000008 /* CardViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardViews.swift; sourceTree = "<group>"; };
 		F10000092C63000000000009 /* LookbookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LookbookView.swift; sourceTree = "<group>"; };
+		F100000A2C6300000000000A /* ProductCardDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductCardDemoView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -86,6 +88,7 @@
 				F10000062C63000000000006 /* PLPView.swift */,
 				F10000072C63000000000007 /* PDPView.swift */,
 				F10000092C63000000000009 /* LookbookView.swift */,
+				F100000A2C6300000000000A /* ProductCardDemoView.swift */,
 				G10000062C63000000000006 /* Components */,
 			);
 			path = Views;
@@ -174,6 +177,7 @@
 				A10000072C63000000000007 /* PDPView.swift in Sources */,
 				A10000082C63000000000008 /* CardViews.swift in Sources */,
 				A10000092C63000000000009 /* LookbookView.swift in Sources */,
+				A100000A2C6300000000000A /* ProductCardDemoView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
